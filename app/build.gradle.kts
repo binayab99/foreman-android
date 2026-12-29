@@ -15,7 +15,7 @@ android {
         minSdk = 26
         // From 37 on, Android asks for a permission before an app may reach the local network, where most Silo servers are.
         targetSdk = 36
-        versionCode = 7
+        versionCode = 8
         versionName = "2.2.0"
     }
     signingConfigs {
