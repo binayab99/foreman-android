@@ -1,0 +1,2205 @@
+[
+ {
+  "id": "general",
+  "title": "General",
+  "subtitle": "Name, addresses, database",
+  "icon": "settings",
+  "accent": "blue",
+  "groups": [
+   {
+    "title": "Identity",
+    "fields": [
+     {
+      "key": "branding.server_name",
+      "label": "Server name",
+      "type": "text",
+      "desc": "Silo"
+     },
+     {
+      "key": "branding.login_subtitle",
+      "label": "Sign-in subtitle",
+      "type": "text",
+      "desc": "Shown under the server name on the sign-in page. Sign in with an existing account."
+     }
+    ]
+   },
+   {
+    "title": "Network",
+    "fields": [
+     {
+      "key": "server.public_url",
+      "label": "Public URL",
+      "type": "text",
+      "desc": "The HTTPS address used to reach Silo. Needed for WebSocket connections, sign-in redirects, and email links."
+     },
+     {
+      "key": "server.lan_discovery",
+      "label": "Show on the local network",
+      "type": "toggle",
+      "desc": "Lets Silo apps on the same network find this server automatically. Requires multicast networking (use host mode in Docker, not the default bridge)."
+     },
+     {
+      "key": "server.local_url",
+      "label": "Local network address",
+      "type": "text",
+      "desc": "Direct local address (host IP and port, or Docker’s published port). Signed-in apps switch to it automatically over an encrypted connection when reachable. Leave blank if local discovery already works."
+     },
+     {
+      "key": "clientip.trusted_proxies",
+      "label": "Trusted proxies",
+      "type": "text",
+      "desc": "Comma-separated CIDR ranges trusted to forward client IPs. Leave blank to trust default private ranges."
+     }
+    ]
+   },
+   {
+    "title": "Database",
+    "fields": [
+     {
+      "key": "database.max_connections",
+      "label": "Maximum Postgres connections",
+      "type": "number",
+      "desc": "Raise only if the logs show connection-pool waits."
+     }
+    ]
+   },
+   {
+    "title": "Direct connections",
+    "fields": [
+     {
+      "key": "direct_connections.enabled",
+      "label": "Enable direct connections",
+      "type": "toggle"
+     },
+     {
+      "key": "direct_connections.port_mapping",
+      "label": "Port mapping",
+      "type": "toggle",
+      "desc": "Ask your router to forward the port automatically using UPnP, NAT-PMP, or PCP.",
+      "adv": true
+     },
+     {
+      "key": "direct_connections.stun_servers",
+      "label": "STUN servers",
+      "type": "text",
+      "desc": "Up to 8 servers that tell Silo its public address; with none, Silo uses its defaults.",
+      "adv": true
+     },
+     {
+      "key": "direct_connections.announced_endpoints",
+      "label": "Announced endpoints",
+      "type": "text",
+      "desc": "Up to 8 extra addresses devices can try, each an IP address or DNS name with the outside port your router or firewall forwards, which can differ from the server’s UDP port.",
+      "adv": true
+     }
+    ],
+    "footer": "Let devices connect directly to this server over UDP. The UDP port is set by {variable} and can’t be changed here."
+   },
+   {
+    "title": "Redis",
+    "fields": [
+     {
+      "key": "redis.url",
+      "label": "Connection URL",
+      "type": "secret",
+      "desc": "redis://host:6379"
+     },
+     {
+      "key": "redis.db",
+      "label": "Database number",
+      "type": "number",
+      "desc": "Overrides the URL’s database number. Each Silo server sharing Redis needs its own."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "signin",
+  "title": "Sign-in",
+  "subtitle": "Passwords, sign-ups, tokens",
+  "icon": "lock",
+  "accent": "rose",
+  "groups": [
+   {
+    "title": "Silo passwords",
+    "fields": [
+     {
+      "key": "auth.local_password_login",
+      "label": "Allow password sign-in",
+      "type": "toggle",
+      "desc": "When off, everyone except break-glass admins must use your sign-in provider. Requires at least one break-glass admin (the server owner is one by default)."
+     },
+     {
+      "key": "signup.enabled",
+      "label": "Public signups",
+      "type": "toggle",
+      "desc": "Anyone with a valid invite code can create an account."
+     },
+     {
+      "key": "password_reset.self_service_enabled",
+      "label": "Self-service password reset",
+      "type": "toggle",
+      "desc": "Adds “Forgot password?” to the sign-in page so people can email themselves a reset link. Requires email delivery and a public URL."
+     },
+     {
+      "key": "auth.password_min_length",
+      "label": "Minimum password length",
+      "type": "number",
+      "desc": "From 8 to 72 characters. Rules apply when someone chooses or changes a password; passwords already set keep working."
+     },
+     {
+      "key": "auth.password_require_uppercase",
+      "label": "Require a capital letter",
+      "type": "toggle"
+     },
+     {
+      "key": "auth.password_require_special",
+      "label": "Require a special character",
+      "type": "toggle",
+      "desc": "Any punctuation mark or symbol, such as ! or #. Letters, digits and spaces don’t count."
+     }
+    ]
+   },
+   {
+    "title": "Single sign-on",
+    "fields": [
+     {
+      "key": "auth.email_auto_match",
+      "label": "Match existing accounts by email",
+      "type": "toggle",
+      "desc": "On first sign-in, connects to an existing Silo account with the same email when the provider marks it as verified. Admin, owner, and break-glass accounts are never matched."
+     }
+    ],
+    "footer": "Let people sign in with your identity provider. A server uses one provider at a time."
+   },
+   {
+    "title": "API keys",
+    "fields": [
+     {
+      "key": "auth.user_api_keys",
+      "label": "Let users create API keys",
+      "type": "toggle",
+      "desc": "Accounts can create keys for their own profiles in Settings → API Keys to view and edit watch history, lists, and requests (no playback or downloads). Turning this off blocks new keys; existing ones work until revoked."
+     }
+    ]
+   },
+   {
+    "title": "Sessions",
+    "fields": [
+     {
+      "key": "auth.access_token_expiry",
+      "label": "Access token lasts",
+      "type": "duration",
+      "adv": true
+     },
+     {
+      "key": "auth.refresh_token_expiry",
+      "label": "Stay signed in for",
+      "type": "duration"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "security",
+  "title": "Security and limits",
+  "subtitle": "Rate limits and private addresses",
+  "icon": "shield",
+  "accent": "rose",
+  "groups": [
+   {
+    "title": "Local network",
+    "fields": [
+     {
+      "key": "media_servers.allow_private_destinations",
+      "label": "Allow local media servers for all accounts",
+      "type": "toggle",
+      "desc": "Lets all accounts import watch history and sync with local Plex, Emby, or Jellyfin servers (such as 192.168.x.x or localhost). Admins always have access."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "metadata",
+  "title": "Libraries and metadata",
+  "subtitle": "Languages, scanning, matching, subtitles sync",
+  "icon": "library",
+  "accent": "mint",
+  "groups": [
+   {
+    "title": "General",
+    "fields": [
+     {
+      "key": "catalog.scope_versions_to_library",
+      "label": "Show versions from all libraries",
+      "type": "toggle",
+      "desc": "Lists all accessible versions on title pages when a title is in multiple libraries. When off, shows only versions from the current library. Playback always considers every version."
+     },
+     {
+      "key": "catalog.show_unavailable_episodes",
+      "label": "Show missing and upcoming episodes",
+      "type": "toggle",
+      "desc": "Title pages show episodes and seasons that have aired but aren’t in the library, and ones that haven’t aired yet."
+     },
+     {
+      "key": "metadata.fallback_language",
+      "label": "Fallback metadata language",
+      "type": "select",
+      "desc": "Fallback for missing titles, descriptions, or posters in a library’s language, used before the original language. Existing items update on their next manual refresh.",
+      "options": [
+       [
+        "en",
+        "English"
+       ],
+       [
+        "es",
+        "Spanish"
+       ],
+       [
+        "fr",
+        "French"
+       ],
+       [
+        "de",
+        "German"
+       ],
+       [
+        "it",
+        "Italian"
+       ],
+       [
+        "pt",
+        "Portuguese"
+       ],
+       [
+        "nl",
+        "Dutch"
+       ],
+       [
+        "sv",
+        "Swedish"
+       ],
+       [
+        "no",
+        "Norwegian"
+       ],
+       [
+        "da",
+        "Danish"
+       ],
+       [
+        "fi",
+        "Finnish"
+       ],
+       [
+        "pl",
+        "Polish"
+       ],
+       [
+        "cs",
+        "Czech"
+       ],
+       [
+        "hu",
+        "Hungarian"
+       ],
+       [
+        "ro",
+        "Romanian"
+       ],
+       [
+        "tr",
+        "Turkish"
+       ],
+       [
+        "el",
+        "Greek"
+       ],
+       [
+        "ru",
+        "Russian"
+       ],
+       [
+        "uk",
+        "Ukrainian"
+       ],
+       [
+        "ar",
+        "Arabic"
+       ],
+       [
+        "he",
+        "Hebrew"
+       ],
+       [
+        "hi",
+        "Hindi"
+       ],
+       [
+        "ne",
+        "Nepali"
+       ],
+       [
+        "th",
+        "Thai"
+       ],
+       [
+        "vi",
+        "Vietnamese"
+       ],
+       [
+        "id",
+        "Indonesian"
+       ],
+       [
+        "ja",
+        "Japanese"
+       ],
+       [
+        "ko",
+        "Korean"
+       ],
+       [
+        "zh",
+        "Chinese"
+       ],
+       [
+        "original",
+        "Original language"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Scanning",
+    "fields": [
+     {
+      "key": "scanner.realtime_monitoring",
+      "label": "Real-time monitoring",
+      "type": "toggle",
+      "desc": "When off, folder watching is disabled for all libraries. When on, each library’s own setting controls it."
+     },
+     {
+      "key": "scanner.workers",
+      "label": "Scanner workers",
+      "type": "number",
+      "desc": "How many files Silo reads at once."
+     },
+     {
+      "key": "matcher.workers",
+      "label": "Matcher workers",
+      "type": "number",
+      "desc": "How many items Silo matches against metadata providers at once."
+     },
+     {
+      "key": "metadata.image_workers",
+      "label": "Image encoding workers",
+      "type": "number",
+      "desc": "How many artwork images Silo encodes at once. 0 uses one per CPU core."
+     },
+     {
+      "key": "metadata.person_refresh_per_minute",
+      "label": "Person lookups per minute",
+      "type": "number",
+      "desc": "Background limit per server for cast and crew metadata. Opening a person’s page isn’t limited.",
+      "adv": true
+     },
+     {
+      "key": "matcher.batch_size",
+      "label": "Matcher batch size",
+      "type": "number",
+      "desc": "How many items each matcher worker takes at a time.",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Maturity limits",
+    "fields": [
+     {
+      "key": "access.unrated_content",
+      "label": "Titles with no age rating",
+      "type": "select",
+      "desc": "Whether profiles with a maturity limit see titles with no rating or marked Not Rated. Unrecognized ratings stay hidden either way; profiles without a limit always see them.",
+      "options": [
+       [
+        "hide",
+        "Hide from profiles with a maturity limit"
+       ],
+       [
+        "allow",
+        "Show to every profile"
+       ]
+      ]
+     }
+    ],
+    "footer": "Applies to profiles with a maturity limit, set on each profile."
+   },
+   {
+    "title": "Subtitle sync",
+    "fields": [
+     {
+      "key": "subtitles.auto_sync",
+      "label": "Sync subtitles automatically",
+      "type": "toggle",
+      "desc": "Syncs downloaded and uploaded subtitles when added, and other subtitles the first time they’re played. Fixes subtitles timed for a different release."
+     },
+     {
+      "key": "subtitles.sync_execution",
+      "label": "Where to analyze audio",
+      "type": "select",
+      "desc": "Subtitle sync decodes a few minutes of audio per file, which uses CPU.",
+      "options": [
+       [
+        "local",
+        "This server"
+       ],
+       [
+        "prefer_transcode_nodes",
+        "Transcode nodes when available"
+       ],
+       [
+        "transcode_nodes_only",
+        "Transcode nodes only"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "key": "subtitles.sync_node_capacity",
+      "label": "Concurrent syncs per transcode node",
+      "type": "number",
+      "desc": "How many subtitles one transcode node syncs at once.",
+      "adv": true
+     }
+    ],
+    "footer": "Shifts subtitle timing to match the video's audio."
+   },
+   {
+    "title": "MDBList",
+    "fields": [
+     {
+      "key": "mdblist.api_key",
+      "label": "API key",
+      "type": "secret"
+     }
+    ]
+   },
+   {
+    "title": "Scan schedule",
+    "fields": [
+     {
+      "key": "scanner.schedule",
+      "label": "Library scan schedule",
+      "type": "text",
+      "desc": "Cron format, for example */15 * * * *"
+     },
+     {
+      "key": "scanner.file_removal_grace",
+      "label": "Keep missing files for",
+      "type": "duration"
+     },
+     {
+      "key": "scanner.empty_trash_after_scan",
+      "label": "Empty trash after scan",
+      "type": "toggle",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Languages and ratings",
+    "fields": [
+     {
+      "key": "metadata.saved_languages",
+      "label": "Saved metadata languages",
+      "type": "text",
+      "desc": "Language codes separated by commas."
+     },
+     {
+      "key": "catalog.extra_rating_sources",
+      "label": "Extra rating sources",
+      "type": "text",
+      "desc": "Separated by commas."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "playback",
+  "title": "Playback",
+  "subtitle": "Transcoding, previews, resume, markers",
+  "icon": "play",
+  "accent": "violet",
+  "groups": [
+   {
+    "title": "Preview images",
+    "fields": [
+     {
+      "key": "playback.chapter_thumbnail_execution",
+      "label": "Generate chapter thumbnails on",
+      "type": "select",
+      "options": [
+       [
+        "local",
+        "This server"
+       ],
+       [
+        "prefer_transcode_nodes",
+        "Transcode nodes when available"
+       ],
+       [
+        "transcode_nodes_only",
+        "Transcode nodes only"
+       ]
+      ]
+     },
+     {
+      "key": "playback.trickplay_execution",
+      "label": "Generate seek previews on",
+      "type": "select",
+      "options": [
+       [
+        "local",
+        "This server"
+       ],
+       [
+        "prefer_transcode_nodes",
+        "Transcode nodes when available"
+       ],
+       [
+        "transcode_nodes_only",
+        "Transcode nodes only"
+       ]
+      ]
+     },
+     {
+      "key": "playback.preview_image_width",
+      "label": "Preview image width",
+      "type": "number",
+      "desc": "Applies to chapter thumbnails and seek previews (160–640 px). Changing this regenerates existing images; players keep current ones until replaced.",
+      "unit": "px"
+     },
+     {
+      "key": "playback.trickplay_interval_seconds",
+      "label": "Seek preview interval",
+      "type": "number",
+      "desc": "Seconds between seek previews (5–60). Changing this regenerates seek previews across all libraries.",
+      "unit": "seconds"
+     },
+     {
+      "key": "playback.chapter_thumbnail_workers",
+      "label": "Chapter thumbnail workers",
+      "type": "number",
+      "desc": "Files processed at once. One extra worker is reserved for currently playing titles so they don’t wait in the queue."
+     },
+     {
+      "key": "playback.trickplay_workers",
+      "label": "Seek preview workers",
+      "type": "number",
+      "desc": "Files processed at once per server. Runs at low priority so playback comes first.",
+      "adv": true
+     },
+     {
+      "key": "playback.chapter_thumbnail_hdr_policy",
+      "label": "HDR handling",
+      "type": "select",
+      "desc": "HDR frames need extra color conversion.",
+      "options": [
+       [
+        "best_effort",
+        "Generate when possible"
+       ],
+       [
+        "disabled",
+        "Skip HDR and Dolby Vision"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "key": "playback.chapter_thumbnail_software_tone_map_enabled",
+      "label": "Software HDR tone mapping (chapter thumbnails)",
+      "type": "toggle",
+      "desc": "Slow, but works without graphics hardware.",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Watch behavior",
+    "fields": [
+     {
+      "key": "playback.watched_threshold",
+      "label": "Mark watched at",
+      "type": "number",
+      "desc": "Titles with a credits marker also count as watched once playback reaches the credits.",
+      "unit": "%"
+     }
+    ]
+   },
+   {
+    "title": "Transcoding",
+    "fields": [
+     {
+      "key": "playback.transcode_enabled",
+      "label": "Video transcoding",
+      "type": "toggle",
+      "desc": "When off, Silo never re-encodes video. It still repackages files and converts audio when a device needs it."
+     },
+     {
+      "key": "playback.hw_accel",
+      "label": "Hardware acceleration",
+      "type": "select",
+      "desc": "Auto picks the best device. If GPU transcoding fails to start, Silo tries CPU decoding with GPU encoding before falling back to software.",
+      "options": [
+       [
+        "auto",
+        "Auto"
+       ],
+       [
+        "qsv",
+        "Intel Quick Sync (QSV)"
+       ],
+       [
+        "vaapi",
+        "VA-API"
+       ],
+       [
+        "nvenc",
+        "NVIDIA NVENC"
+       ],
+       [
+        "videotoolbox",
+        "VideoToolbox (macOS)"
+       ],
+       [
+        "none",
+        "None (software)"
+       ]
+      ]
+     },
+     {
+      "key": "playback.transcode_preset",
+      "label": "Transcode preset",
+      "type": "select",
+      "desc": "Trades encoding speed and stream capacity against picture quality for transcoded playback.",
+      "options": [
+       [
+        "speed",
+        "Speed"
+       ],
+       [
+        "balanced",
+        "Balanced"
+       ],
+       [
+        "quality",
+        "Quality"
+       ]
+      ]
+     },
+     {
+      "key": "allow_4k_transcode",
+      "label": "Allow 4K transcoding",
+      "type": "toggle",
+      "desc": "Heavy load on most hardware."
+     },
+     {
+      "key": "playback.prefer_lower_version_transcode",
+      "label": "Prefer 1080p versions",
+      "type": "toggle",
+      "desc": "Transcode from the 1080p version instead of the 4K file when both exist."
+     },
+     {
+      "key": "playback.allow_hevc_encoding",
+      "label": "Allow HEVC encoding",
+      "type": "toggle",
+      "desc": "Use HEVC for clients that support HEVC over HLS. Other clients keep H.264."
+     },
+     {
+      "key": "playback.transcode_hardware_tone_map_enabled",
+      "label": "Hardware HDR tone mapping",
+      "type": "toggle",
+      "desc": "Uses supported GPUs on this server or transcode nodes to convert HDR video to SDR when transcoding."
+     },
+     {
+      "key": "playback.transcode_software_tone_map_enabled",
+      "label": "Software HDR tone mapping",
+      "type": "toggle",
+      "desc": "Allows the CPU to convert HDR video to SDR when transcoding. This can be very CPU-intensive."
+     },
+     {
+      "key": "enable_transcode_throttle",
+      "label": "Throttle transcoding",
+      "type": "toggle",
+      "desc": "Pause encoding once the client is far enough ahead."
+     },
+     {
+      "key": "transcode_throttle_seconds",
+      "label": "Buffer ahead",
+      "type": "number",
+      "unit": "seconds"
+     },
+     {
+      "key": "playback.transcode_dir",
+      "label": "Transcode directory",
+      "type": "text",
+      "desc": "Use fast local storage with room to spare. Leave blank to use ."
+     },
+     {
+      "key": "playback.ffmpeg_path",
+      "label": "FFmpeg path",
+      "type": "text",
+      "desc": "Leave blank to use jellyfin-ffmpeg at  when it is installed, then ffmpeg on PATH. macOS tries Homebrew's ffmpeg-full first.",
+      "adv": true
+     },
+     {
+      "key": "playback.segment_retention_seconds",
+      "label": "Transcode back buffer",
+      "type": "number",
+      "desc": "Keeps this many seconds of transcoded video for instant backward seeking, then deletes older segments. Use 0 to turn off cleanup (minimum when on: 120). Pair with transcode throttling to limit total disk use.",
+      "unit": "seconds",
+      "adv": true
+     },
+     {
+      "key": "playback.copy_keyframe_playlist",
+      "label": "Complete playlists for copied video",
+      "type": "toggle",
+      "desc": "Experimental. Builds the full video-copy playlist up front from keyframes instead of growing it during playback. Helps stop Safari freezing mid-play; seeking far ahead restarts copying from there.",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Connection speed tests",
+    "fields": [
+     {
+      "key": "playback.bandwidth_probe_automatic",
+      "label": "Automatic speed tests",
+      "type": "toggle",
+      "desc": "Apps test connection speed only when no current reading exists. When off, viewers can still run Test speed in Settings."
+     },
+     {
+      "key": "playback.bandwidth_probe_max_age_days",
+      "label": "Keep a reading for",
+      "type": "number",
+      "desc": "Apps test again once a reading is older than this (1–30 days).",
+      "unit": "days"
+     }
+    ]
+   },
+   {
+    "title": "Skip markers",
+    "fields": [
+     {
+      "key": "markers.mode",
+      "label": "Marker source",
+      "type": "select",
+      "desc": "Online markers take priority — Silo skips local detection when an online intro or credits marker is already saved. Local detection uses CPU.",
+      "options": [
+       [
+        "off",
+        "Off"
+       ],
+       [
+        "local",
+        "Detect on this server"
+       ],
+       [
+        "both",
+        "Online preferred + server detection"
+       ],
+       [
+        "online",
+        "Online providers only"
+       ]
+      ]
+     },
+     {
+      "key": "markers.detect_intros",
+      "label": "Detect intros",
+      "type": "toggle",
+      "desc": "Finds each episode's opening from embedded chapters, or by comparing the start of episodes in a season."
+     },
+     {
+      "key": "markers.detect_credits",
+      "label": "Detect credits",
+      "type": "toggle",
+      "desc": "Finds end credits from embedded chapters, or by reading the end of each episode and movie. Uses more CPU than intro detection."
+     },
+     {
+      "key": "markers.online_storage",
+      "label": "Save online markers",
+      "type": "select",
+      "desc": "Silo saves markers from enabled providers such as TheIntroDB. The Sync online markers task fetches missing markers and refreshes saved markers daily at 03:00 (server time) by default.",
+      "options": [
+       [
+        "stored",
+        "Save to library"
+       ],
+       [
+        "on_demand",
+        "Fetch when needed"
+       ]
+      ]
+     },
+     {
+      "key": "markers.lazy_playback",
+      "label": "Find markers on playback",
+      "type": "toggle",
+      "desc": "Check online for missing or outdated markers when playback starts."
+     },
+     {
+      "key": "markers.detection_workers",
+      "label": "Detection workers",
+      "type": "number",
+      "desc": "Seasons or movies analyzed at once (each runs an FFmpeg process). Default is 1; raise this for faster large-library scans if your CPU and storage allow."
+     }
+    ],
+    "footer": "Markers identify intros, credits, recaps, and previews so players can offer skip controls."
+   },
+   {
+    "title": "Resume and pausing",
+    "fields": [
+     {
+      "key": "playback.min_resume_unit",
+      "label": "Measure resume point in",
+      "type": "select",
+      "options": [
+       [
+        "percent",
+        "Percent watched"
+       ],
+       [
+        "minutes",
+        "Minutes watched"
+       ]
+      ]
+     },
+     {
+      "key": "playback.min_resume_threshold",
+      "label": "Continue Watching after",
+      "type": "number",
+      "unit": "%",
+      "desc": "Used when measured in percent."
+     },
+     {
+      "key": "playback.min_resume_minutes",
+      "label": "Continue Watching after",
+      "type": "number",
+      "unit": "min",
+      "desc": "Used when measured in minutes."
+     },
+     {
+      "key": "playback.paused_session_timeout_minutes",
+      "label": "End paused playback after",
+      "type": "number",
+      "unit": "min"
+     }
+    ]
+   },
+   {
+    "title": "Where playback work runs",
+    "fields": [
+     {
+      "key": "playback.routing.direct_play_egress",
+      "label": "Direct play egress",
+      "type": "select",
+      "options": [
+       [
+        "prefer_proxy",
+        "Prefer proxy"
+       ],
+       [
+        "proxy_only",
+        "Proxy only"
+       ],
+       [
+        "prefer_api",
+        "Prefer API server"
+       ],
+       [
+        "api_only",
+        "API server only"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "key": "playback.routing.remux_execution",
+      "label": "Remux execution",
+      "type": "select",
+      "options": [
+       [
+        "prefer_transcode",
+        "Prefer transcode node"
+       ],
+       [
+        "prefer_worker",
+        "Prefer any worker"
+       ],
+       [
+        "worker_only",
+        "Worker nodes only"
+       ],
+       [
+        "prefer_api",
+        "Prefer API server"
+       ],
+       [
+        "api_only",
+        "API server only"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "key": "playback.routing.remux_egress",
+      "label": "Remux egress",
+      "type": "select",
+      "options": [
+       [
+        "prefer_proxy",
+        "Prefer proxy"
+       ],
+       [
+        "proxy_only",
+        "Proxy only"
+       ],
+       [
+        "prefer_api",
+        "Prefer API server"
+       ],
+       [
+        "api_only",
+        "API server only"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "key": "playback.routing.video_transcode_execution",
+      "label": "Video transcode execution",
+      "type": "select",
+      "options": [
+       [
+        "prefer_transcode",
+        "Prefer transcode node"
+       ],
+       [
+        "prefer_worker",
+        "Prefer any worker"
+       ],
+       [
+        "worker_only",
+        "Worker nodes only"
+       ],
+       [
+        "prefer_api",
+        "Prefer API server"
+       ],
+       [
+        "api_only",
+        "API server only"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "key": "playback.routing.video_transcode_egress",
+      "label": "Video transcode egress",
+      "type": "select",
+      "options": [
+       [
+        "prefer_proxy",
+        "Prefer proxy"
+       ],
+       [
+        "proxy_only",
+        "Proxy only"
+       ],
+       [
+        "prefer_api",
+        "Prefer API server"
+       ],
+       [
+        "api_only",
+        "API server only"
+       ]
+      ],
+      "adv": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "downloads",
+  "title": "Downloads",
+  "subtitle": "Prepared files, budgets, limits",
+  "icon": "download",
+  "accent": "mint",
+  "groups": [
+   {
+    "title": "Downloads",
+    "fields": [
+     {
+      "key": "download.enabled",
+      "label": "Allow downloads",
+      "type": "toggle",
+      "desc": "Server-wide switch. When on, access groups and accounts control who can download; when off, nobody can."
+     },
+     {
+      "key": "download.transcode_enabled",
+      "label": "Prepare device-friendly copies",
+      "type": "toggle",
+      "desc": "Converts incompatible video and offers lower-quality options. When off, downloads always use the original file, even if the device can’t play it."
+     },
+     {
+      "key": "download.max_concurrent_prepares",
+      "label": "Files prepared at once",
+      "type": "number",
+      "desc": "0 uses the built-in default of 2."
+     },
+     {
+      "key": "download.artifact_dir",
+      "label": "Prepared file directory",
+      "type": "text",
+      "desc": "Leave blank to use a silo-download-artifacts folder beside this server’s transcode directory. Unless configured otherwise, transcode nodes use download-artifacts inside their transcode directory."
+     },
+     {
+      "key": "download.artifact_max_bytes",
+      "label": "Default storage budget per location",
+      "type": "limit",
+      "desc": "Applies to this server and nodes without their own budget. When exceeded, least recently used cached files are deleted first; pending downloads stay.",
+      "unit": "GB",
+      "scale": 1000000000
+     },
+     {
+      "key": "download.artifact_disk_ceiling_percent",
+      "label": "Disk ceiling (%)",
+      "type": "number",
+      "desc": "Deletes cached files early above this disk usage, even under budget (50–95%). Transcode nodes stop accepting playback at 95% when downloads share their transcode disk."
+     },
+     {
+      "key": "download.server_bandwidth_mbps",
+      "label": "Server bandwidth",
+      "type": "limit",
+      "desc": "All downloads on this server combined.",
+      "unit": "Mbps"
+     },
+     {
+      "key": "download.user_bandwidth_mbps",
+      "label": "Per-user bandwidth",
+      "type": "limit",
+      "unit": "Mbps",
+      "adv": true
+     },
+     {
+      "key": "download.max_concurrent_per_user",
+      "label": "Downloads at once per user",
+      "type": "limit",
+      "desc": "Maximum simultaneous downloads allowed for each user.",
+      "adv": true
+     },
+     {
+      "key": "download.max_per_period",
+      "label": "Downloads per period",
+      "type": "limit",
+      "desc": "How many each user may start in the period below.",
+      "adv": true
+     },
+     {
+      "key": "download.period_duration",
+      "label": "Period length",
+      "type": "duration",
+      "desc": "Rolling window for the limit above, such as 24h or 168h.",
+      "adv": true
+     },
+     {
+      "key": "download.local_transcode_fallback",
+      "label": "Prepare on this server when transcode nodes are unavailable",
+      "type": "toggle",
+      "desc": "This is separate from live playback routing.",
+      "adv": true
+     },
+     {
+      "key": "download.artifact_cache_hours",
+      "label": "Keep cached files for",
+      "type": "number",
+      "desc": "Hours to keep prepared files for reuse after their last download (0–720). At 0, unneeded files are deleted 10 minutes after last use.",
+      "adv": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "search",
+  "title": "Search",
+  "subtitle": "Search engine and indexing",
+  "icon": "search",
+  "accent": "blue",
+  "groups": [
+   {
+    "title": "Catalog search",
+    "fields": [
+     {
+      "key": "catalog.search.provider",
+      "label": "Search engine",
+      "type": "select",
+      "desc": "Meilisearch tolerates typos but runs as its own service. If it goes down, search falls back to the built-in engine automatically.",
+      "options": [
+       [
+        "postgres",
+        "Built-in (Postgres)"
+       ],
+       [
+        "meilisearch",
+        "Meilisearch"
+       ]
+      ]
+     },
+     {
+      "key": "catalog.search.meilisearch.url",
+      "label": "Meilisearch URL",
+      "type": "text",
+      "desc": "http://localhost:7700"
+     },
+     {
+      "key": "catalog.search.meilisearch.api_key",
+      "label": "Meilisearch API key",
+      "type": "secret"
+     },
+     {
+      "key": "catalog.search.meilisearch.matching_strategy",
+      "label": "When a search has several words",
+      "type": "select",
+      "options": [
+       [
+        "last",
+        "Drop trailing words until something matches"
+       ],
+       [
+        "all",
+        "Require every word"
+       ]
+      ]
+     },
+     {
+      "key": "catalog.search.meilisearch.semantic_enabled",
+      "label": "Match by meaning as well as words",
+      "type": "toggle",
+      "desc": "Finds items with similar descriptions even without exact word matches. Requires an embedding model configured under Recommendations."
+     },
+     {
+      "key": "catalog.search.meilisearch.index",
+      "label": "Index name prefix",
+      "type": "text",
+      "desc": "Only needed when Silo servers share one Meilisearch.",
+      "adv": true
+     },
+     {
+      "key": "catalog.search.meilisearch.timeout_ms",
+      "label": "Query timeout",
+      "type": "number",
+      "desc": "Searches that take longer fall back to the built-in engine.",
+      "unit": "ms",
+      "adv": true
+     },
+     {
+      "key": "catalog.search.meilisearch.sync_batch_size",
+      "label": "Items indexed per batch",
+      "type": "number",
+      "desc": "Larger batches index faster and use more memory.",
+      "adv": true
+     },
+     {
+      "key": "catalog.search.meilisearch.semantic_ratio",
+      "label": "Meaning-based ranking weight",
+      "type": "number",
+      "desc": "Value from 0 to 1. 0 ranks by words only; 1 ranks by meaning only.",
+      "adv": true
+     }
+    ],
+    "footer": "Built-in Postgres search needs no setup. Meilisearch is optional."
+   }
+  ]
+ },
+ {
+  "id": "ai",
+  "title": "AI features",
+  "subtitle": "Subtitles, descriptions, recommendations",
+  "icon": "ai",
+  "accent": "violet",
+  "groups": [
+   {
+    "title": "Features",
+    "fields": [
+     {
+      "key": "subtitle_ai.enabled",
+      "label": "Translate subtitles",
+      "type": "toggle",
+      "desc": "Turns an existing subtitle track into another language, on request."
+     },
+     {
+      "key": "subtitle_ai.transcribe_enabled",
+      "label": "Create subtitles from audio",
+      "type": "toggle",
+      "desc": "Writes timed subtitles from the audio track, on request."
+     },
+     {
+      "key": "metadata_ai.enabled",
+      "label": "Translate descriptions",
+      "type": "toggle",
+      "desc": "Translates item overviews and taglines when queued, or when viewed if enabled below."
+     },
+     {
+      "key": "metadata_ai.on_view",
+      "label": "Description translation for viewers",
+      "type": "select",
+      "desc": "Inactive until Translate descriptions is on.",
+      "options": [
+       [
+        "off",
+        "Off"
+       ],
+       [
+        "button",
+        "Translate button on detail pages"
+       ],
+       [
+        "auto",
+        "Automatic on view"
+       ]
+      ]
+     },
+     {
+      "key": "understory.enabled",
+      "label": "Understory",
+      "type": "toggle",
+      "desc": "Shows story recaps, the last spoken lines, and answers to questions. Uses AI only in libraries where Understory is also on."
+     },
+     {
+      "key": "ai.max_concurrent_jobs",
+      "label": "Jobs running at once",
+      "type": "number",
+      "adv": true
+     },
+     {
+      "key": "subtitle_ai.batch_size",
+      "label": "Subtitle lines per request",
+      "type": "number",
+      "adv": true
+     },
+     {
+      "key": "subtitle_ai.context_neighbors",
+      "label": "Surrounding lines sent for context",
+      "type": "number",
+      "adv": true
+     },
+     {
+      "key": "subtitle_ai.asr_chunk_seconds",
+      "label": "Audio per request",
+      "type": "number",
+      "desc": "Between 60 and 600.",
+      "unit": "seconds",
+      "adv": true
+     },
+     {
+      "key": "subtitle_ai.transcribe_quota_jobs",
+      "label": "Transcriptions per account",
+      "type": "limit",
+      "desc": "Applies to creating subtitles from audio (not subtitle translations).",
+      "adv": true
+     },
+     {
+      "key": "subtitle_ai.transcribe_quota_period",
+      "label": "Allowance window",
+      "type": "select",
+      "desc": "Rolling window for the transcription allowance above.",
+      "options": [
+       [
+        "day",
+        "24 hours"
+       ],
+       [
+        "week",
+        "7 days"
+       ],
+       [
+        "month",
+        "30 days"
+       ]
+      ],
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Providers and models",
+    "fields": [
+     {
+      "key": "ai.chat_model",
+      "label": "Text model",
+      "type": "text"
+     },
+     {
+      "key": "ai.reasoning_effort",
+      "label": "Reasoning level",
+      "type": "text",
+      "adv": true
+     },
+     {
+      "key": "ai.asr_model",
+      "label": "Speech model",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "title": "Recommendations",
+    "fields": [
+     {
+      "key": "recommendations.enabled",
+      "label": "Recommendations",
+      "type": "toggle"
+     },
+     {
+      "key": "recommendations.embedding_model",
+      "label": "Embedding model",
+      "type": "text"
+     },
+     {
+      "key": "recommendations.diversity_lambda",
+      "label": "Variety",
+      "type": "decimal",
+      "desc": "0 favours variety, 1 favours closest matches.",
+      "adv": true
+     },
+     {
+      "key": "recommendations.taste_decay_half_life_days",
+      "label": "Taste fades after",
+      "type": "number",
+      "unit": "days",
+      "adv": true
+     },
+     {
+      "key": "recommendations.taste_profiles_cron",
+      "label": "Taste profile schedule",
+      "type": "text",
+      "adv": true
+     },
+     {
+      "key": "recommendations.embeddings_cron",
+      "label": "Embedding schedule",
+      "type": "text",
+      "adv": true
+     },
+     {
+      "key": "recommendations.cowatch_cron",
+      "label": "Watched-together schedule",
+      "type": "text",
+      "adv": true
+     },
+     {
+      "key": "recommendations.recommendations_cron",
+      "label": "Recommendation schedule",
+      "type": "text",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Watch companion",
+    "fields": [
+     {
+      "key": "watch_companion.enabled",
+      "label": "Watch companion",
+      "type": "toggle"
+     },
+     {
+      "key": "watch_companion.chat_model",
+      "label": "Model",
+      "type": "text",
+      "adv": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "appearance",
+  "title": "Appearance",
+  "subtitle": "Badges and branding",
+  "icon": "palette",
+  "accent": "amber",
+  "groups": [
+   {
+    "title": "Poster badges",
+    "fields": [
+     {
+      "key": "overlays.enabled",
+      "label": "Show badges on poster art",
+      "type": "toggle",
+      "desc": "Default for all profiles. Profiles that set their own preference keep it."
+     }
+    ]
+   },
+   {
+    "title": "Branding",
+    "fields": [
+     {
+      "key": "branding.accent_color",
+      "label": "Accent color",
+      "type": "text",
+      "desc": "Hex color, for example #3B82F6"
+     },
+     {
+      "key": "theme.catalog_url",
+      "label": "Theme catalog address",
+      "type": "text",
+      "adv": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "notifications",
+  "title": "Notifications",
+  "subtitle": "Push, email, Discord and webhooks",
+  "icon": "bell",
+  "accent": "amber",
+  "groups": [
+   {
+    "title": "Discord application",
+    "fields": [
+     {
+      "key": "discord.client_id",
+      "label": "Client ID",
+      "type": "text",
+      "desc": "From the application's OAuth2 page."
+     },
+     {
+      "key": "discord.client_secret",
+      "label": "Client secret",
+      "type": "secret",
+      "desc": "From the application's OAuth2 page."
+     },
+     {
+      "key": "discord.bot_token",
+      "label": "Bot token",
+      "type": "secret",
+      "desc": "From the application's Bot page."
+     }
+    ]
+   },
+   {
+    "title": "Delivery channels",
+    "fields": [
+     {
+      "key": "notifications.apple_push_delivery_enabled",
+      "label": "Apple Push (APNs)",
+      "type": "toggle",
+      "adv": true
+     },
+     {
+      "key": "notifications.android_push_delivery_enabled",
+      "label": "Android Push (FCM)",
+      "type": "toggle",
+      "adv": true
+     },
+     {
+      "key": "notifications.email.allow_per_episode",
+      "label": "Allow per-episode emails",
+      "type": "toggle",
+      "desc": "When off, people receive a daily summary instead."
+     },
+     {
+      "key": "notifications.email.digest_hour",
+      "label": "Daily summary hour",
+      "type": "number",
+      "desc": "In the server's own time zone.",
+      "unit": "0-23",
+      "adv": true
+     },
+     {
+      "key": "notifications.discord.allow_per_episode",
+      "label": "Allow per-episode DMs",
+      "type": "toggle",
+      "desc": "When off, people receive a daily summary instead."
+     },
+     {
+      "key": "notifications.discord.poster_mode",
+      "label": "Artwork",
+      "type": "select",
+      "desc": "Server images reveal your server URL to anyone who sees the message.",
+      "options": [
+       [
+        "provider",
+        "Provider images only"
+       ],
+       [
+        "server",
+        "Provider and server images"
+       ],
+       [
+        "off",
+        "No artwork"
+       ]
+      ],
+      "adv": true
+     },
+     {
+      "key": "notifications.discord.digest_hour",
+      "label": "Daily summary hour",
+      "type": "number",
+      "desc": "In the server's own time zone.",
+      "unit": "0-23",
+      "adv": true
+     },
+     {
+      "key": "notifications.webhooks.max_per_profile",
+      "label": "Webhooks per person",
+      "type": "number",
+      "adv": true
+     },
+     {
+      "key": "notifications.webhooks.allow_private_destinations",
+      "label": "Allow webhooks to private addresses",
+      "type": "toggle",
+      "desc": "Allows localhost and LAN addresses. For development only.",
+      "adv": true
+     },
+     {
+      "key": "notifications.server_channels.batch_seconds",
+      "label": "Batch window",
+      "type": "number",
+      "desc": "New content waits this long so a season posts as one message.",
+      "unit": "seconds",
+      "adv": true
+     },
+     {
+      "key": "notifications.server_channels.mention_requesters",
+      "label": "Mention the requester on Discord",
+      "type": "toggle",
+      "desc": "Unlinked accounts show their Silo username instead.",
+      "adv": true
+     }
+    ],
+    "footer": "Choose where Silo sends notifications. You can configure any channel before turning it on."
+   },
+   {
+    "title": "Channels",
+    "fields": [
+     {
+      "key": "notifications.ui_enabled",
+      "label": "In-app notifications",
+      "type": "toggle"
+     },
+     {
+      "key": "notifications.web_push_enabled",
+      "label": "Browser push",
+      "type": "toggle"
+     },
+     {
+      "key": "notifications.email_enabled",
+      "label": "Email",
+      "type": "toggle"
+     },
+     {
+      "key": "notifications.discord_enabled",
+      "label": "Discord",
+      "type": "toggle"
+     },
+     {
+      "key": "notifications.webhooks_enabled",
+      "label": "Webhooks",
+      "type": "toggle"
+     },
+     {
+      "key": "notifications.server_channels_enabled",
+      "label": "Server channels",
+      "type": "toggle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "email",
+  "title": "Email",
+  "subtitle": "Mail server",
+  "icon": "mail",
+  "accent": "amber",
+  "groups": [
+   {
+    "title": "Mail server",
+    "fields": [
+     {
+      "key": "email.enabled",
+      "label": "Send email from this server",
+      "type": "toggle"
+     },
+     {
+      "key": "email.from_address",
+      "label": "From address",
+      "type": "text"
+     },
+     {
+      "key": "email.from_name",
+      "label": "From name",
+      "type": "text"
+     },
+     {
+      "key": "email.smtp_host",
+      "label": "Mail server address",
+      "type": "text"
+     },
+     {
+      "key": "email.smtp_port",
+      "label": "Port",
+      "type": "number",
+      "desc": "587 for STARTTLS (typical), 465 for implicit TLS"
+     },
+     {
+      "key": "email.smtp_security",
+      "label": "Encryption",
+      "type": "select",
+      "desc": "Use whatever your mail provider documents.",
+      "options": [
+       [
+        "starttls",
+        "STARTTLS"
+       ],
+       [
+        "tls",
+        "TLS (implicit)"
+       ],
+       [
+        "none",
+        "None (insecure)"
+       ]
+      ]
+     },
+     {
+      "key": "email.smtp_username",
+      "label": "Username",
+      "type": "text",
+      "desc": "Leave empty if the mail server needs no sign-in."
+     },
+     {
+      "key": "email.smtp_password",
+      "label": "Password",
+      "type": "secret"
+     }
+    ],
+    "footer": "Silo sends invitations, password resets, and notification emails through it."
+   }
+  ]
+ },
+ {
+  "id": "compat",
+  "title": "Jellyfin and Audiobookshelf apps",
+  "subtitle": "Let other apps connect",
+  "icon": "devices",
+  "accent": "violet",
+  "groups": [
+   {
+    "title": "Jellyfin",
+    "fields": [
+     {
+      "key": "jellyfin_compat.enabled",
+      "label": "Allow Jellyfin apps to connect",
+      "type": "toggle"
+     },
+     {
+      "key": "jellyfin_compat.public_url",
+      "label": "Server URL for Jellyfin apps",
+      "type": "text",
+      "desc": "https://media.example.com"
+     },
+     {
+      "key": "jellyfin_compat.emulated_server_version",
+      "label": "Jellyfin version to report",
+      "type": "text",
+      "desc": "Leave as is unless an app refuses to connect.",
+      "adv": true
+     },
+     {
+      "key": "jellyfin_compat.session_ttl",
+      "label": "Stay signed in for",
+      "type": "duration",
+      "desc": "For example 24h.",
+      "adv": true
+     },
+     {
+      "key": "jellyfin_compat.playback_session_ttl",
+      "label": "End playback sessions after",
+      "type": "duration",
+      "desc": "Counted from when playback starts, paused or not. For example 24h.",
+      "adv": true
+     },
+     {
+      "key": "jellyfin_compat.address_stream_grant_enabled",
+      "label": "Allow playback without sign-in from the same IP address",
+      "type": "toggle",
+      "desc": "For apps like Findroid that open direct-play and download links without signing in, and older Rivulet versions that load subtitles that way. Allows access for 2 hours after a signed-in app at the same IP address requests playback of that file. Anyone sharing that IP (same home network, mobile carrier, or VPN) can play it too — turn this on only if you use one of those apps.",
+      "adv": true
+     },
+     {
+      "key": "jellyfin_compat.web_install_dir",
+      "label": "Web player install folder",
+      "type": "text",
+      "desc": "The default is the folder Silo manages.",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Audiobookshelf",
+    "fields": [
+     {
+      "key": "audiobookshelf_compat.enabled",
+      "label": "Allow Audiobookshelf apps to connect",
+      "type": "toggle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "storage",
+  "title": "Storage",
+  "subtitle": "Artwork and S3",
+  "icon": "storage",
+  "accent": "mint",
+  "groups": [
+   {
+    "title": "Download links",
+    "fields": [
+     {
+      "key": "s3.public_url_auth",
+      "label": "How download links are authorized",
+      "type": "select",
+      "desc": "Signed links work with a private bucket and suit most installs.",
+      "options": [
+       [
+        "presigned",
+        "Signed links (recommended)"
+       ],
+       [
+        "public",
+        "Anyone with the link"
+       ],
+       [
+        "cloudflare_token",
+        "Cloudflare signed token"
+       ]
+      ]
+     },
+     {
+      "key": "s3.public_token_secret",
+      "label": "Token secret",
+      "type": "secret",
+      "desc": "Signing key configured in Cloudflare",
+      "adv": true
+     },
+     {
+      "key": "s3.public_token_param",
+      "label": "Token query parameter",
+      "type": "text",
+      "desc": "Usually verify.",
+      "adv": true
+     },
+     {
+      "key": "s3.public_token_ttl",
+      "label": "Link lifetime",
+      "type": "number",
+      "unit": "seconds",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "General",
+    "fields": [
+     {
+      "key": "artwork.storage_backend",
+      "label": "Storage backend",
+      "type": "select",
+      "desc": "Choose Automatic or Local disk to review a storage migration from S3.",
+      "options": [
+       [
+        "auto",
+        "Automatic"
+       ],
+       [
+        "local",
+        "Local disk"
+       ],
+       [
+        "s3",
+        "S3"
+       ]
+      ]
+     },
+     {
+      "key": "artwork.local_path",
+      "label": "Local storage path",
+      "type": "text",
+      "desc": "Used when Local disk is selected. Mount this path as a volume in Docker. /catalog-seeds/my-catalog.json.gz"
+     },
+     {
+      "key": "metadata.cache_images",
+      "label": "Save provider artwork to storage",
+      "type": "toggle",
+      "desc": "When off, apps load artwork from providers and ignore art beside your media. Cached art reverts to provider images, except custom art set in Edit Metadata."
+     }
+    ]
+   },
+   {
+    "title": "Image storage (S3)",
+    "fields": [
+     {
+      "key": "s3.public_endpoint",
+      "label": "Endpoint",
+      "type": "text"
+     },
+     {
+      "key": "s3.public_bucket",
+      "label": "Bucket",
+      "type": "text"
+     },
+     {
+      "key": "s3.public_key_prefix",
+      "label": "Folder inside the bucket",
+      "type": "text"
+     },
+     {
+      "key": "s3.public_region",
+      "label": "Region",
+      "type": "text"
+     },
+     {
+      "key": "s3.public_access_key",
+      "label": "Access key",
+      "type": "secret"
+     },
+     {
+      "key": "s3.public_secret_key",
+      "label": "Secret key",
+      "type": "secret"
+     },
+     {
+      "key": "s3.public_path_style",
+      "label": "Put the bucket name in the URL path",
+      "type": "toggle"
+     },
+     {
+      "key": "s3.public_read_endpoint",
+      "label": "Address clients download from",
+      "type": "text"
+     }
+    ]
+   },
+   {
+    "title": "Private storage (S3)",
+    "fields": [
+     {
+      "key": "s3.private_endpoint",
+      "label": "Endpoint",
+      "type": "text"
+     },
+     {
+      "key": "s3.private_bucket",
+      "label": "Bucket",
+      "type": "text"
+     },
+     {
+      "key": "s3.private_key_prefix",
+      "label": "Folder inside the bucket",
+      "type": "text"
+     },
+     {
+      "key": "s3.private_region",
+      "label": "Region",
+      "type": "text"
+     },
+     {
+      "key": "s3.private_access_key",
+      "label": "Access key",
+      "type": "secret"
+     },
+     {
+      "key": "s3.private_secret_key",
+      "label": "Secret key",
+      "type": "secret"
+     },
+     {
+      "key": "s3.private_path_style",
+      "label": "Put the bucket name in the URL path",
+      "type": "toggle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "backup",
+  "title": "Backups",
+  "subtitle": "Schedule and destination",
+  "icon": "backup",
+  "accent": "blue",
+  "groups": [
+   {
+    "title": "Backups",
+    "fields": [
+     {
+      "key": "backup.enabled",
+      "label": "Nightly backups",
+      "type": "toggle"
+     },
+     {
+      "key": "backup.time",
+      "label": "Time of day",
+      "type": "text",
+      "desc": "24-hour time, for example 04:00"
+     },
+     {
+      "key": "backup.keep",
+      "label": "Copies to keep",
+      "type": "number"
+     },
+     {
+      "key": "backup.before_upgrade",
+      "label": "Back up before upgrades",
+      "type": "toggle"
+     },
+     {
+      "key": "backup.include_subtitles",
+      "label": "Include subtitles",
+      "type": "toggle"
+     },
+     {
+      "key": "backup.include_intro_fingerprints",
+      "label": "Include intro fingerprints",
+      "type": "toggle"
+     }
+    ]
+   },
+   {
+    "title": "Destination",
+    "fields": [
+     {
+      "key": "backup.destination",
+      "label": "Save backups to",
+      "type": "select",
+      "options": [
+       [
+        "default",
+        "Default location"
+       ],
+       [
+        "s3",
+        "S3"
+       ]
+      ]
+     },
+     {
+      "key": "backup.s3.endpoint",
+      "label": "Endpoint",
+      "type": "text"
+     },
+     {
+      "key": "backup.s3.bucket",
+      "label": "Bucket",
+      "type": "text"
+     },
+     {
+      "key": "backup.s3.key_prefix",
+      "label": "Folder inside the bucket",
+      "type": "text"
+     },
+     {
+      "key": "backup.s3.region",
+      "label": "Region",
+      "type": "text"
+     },
+     {
+      "key": "backup.s3.access_key",
+      "label": "Access key",
+      "type": "secret"
+     },
+     {
+      "key": "backup.s3.secret_key",
+      "label": "Secret key",
+      "type": "secret"
+     },
+     {
+      "key": "backup.s3.path_style",
+      "label": "Put the bucket name in the URL path",
+      "type": "toggle"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "logging",
+  "title": "Logging",
+  "subtitle": "Log level and retention",
+  "icon": "log",
+  "accent": "blue",
+  "groups": [
+   {
+    "title": "Server log",
+    "fields": [
+     {
+      "key": "server.log_level",
+      "label": "Log level",
+      "type": "select",
+      "desc": "Controls console and container log output. Debug is verbose — use it only for troubleshooting. The Server Log page always records Info and above.",
+      "options": [
+       [
+        "debug",
+        "Debug"
+       ],
+       [
+        "info",
+        "Info"
+       ],
+       [
+        "warn",
+        "Warn"
+       ],
+       [
+        "error",
+        "Error"
+       ]
+      ]
+     },
+     {
+      "key": "server.log_quiet",
+      "label": "Muted log prefixes",
+      "type": "text",
+      "desc": "Comma-separated prefixes for log lines to drop from console and container output. metadata, scanner",
+      "adv": true
+     }
+    ]
+   },
+   {
+    "title": "Log retention",
+    "fields": [
+     {
+      "key": "opslog.retention_days",
+      "label": "Delete log entries older than",
+      "type": "number",
+      "unit": "days"
+     },
+     {
+      "key": "opslog.max_size_mb",
+      "label": "Maximum log size",
+      "type": "number",
+      "unit": "MB"
+     },
+     {
+      "key": "opslog.max_rows",
+      "label": "Maximum log entries",
+      "type": "number",
+      "adv": true
+     },
+     {
+      "key": "policy.decision_log_retention_days",
+      "label": "Delete permission records older than",
+      "type": "number",
+      "unit": "days",
+      "adv": true
+     },
+     {
+      "key": "policy.decision_log_verbosity",
+      "label": "How much to record",
+      "type": "select",
+      "desc": "Full also stores a sample of each request.",
+      "options": [
+       [
+        "digest",
+        "Summary"
+       ],
+       [
+        "verbose",
+        "Full"
+       ]
+      ],
+      "adv": true
+     }
+    ],
+    "footer": "How much log history the database keeps."
+   },
+   {
+    "title": "Activity and diagnostics",
+    "fields": [
+     {
+      "key": "activitylog.retention_days",
+      "label": "Keep activity log for",
+      "type": "number",
+      "unit": "days"
+     },
+     {
+      "key": "diagnostics.uploads_enabled",
+      "label": "Accept diagnostic reports from apps",
+      "type": "toggle"
+     },
+     {
+      "key": "diagnostics.retention_days",
+      "label": "Keep diagnostic reports for",
+      "type": "number",
+      "unit": "days"
+     },
+     {
+      "key": "taskmanager.history_retention_days",
+      "label": "Keep task history for",
+      "type": "number",
+      "unit": "days"
+     },
+     {
+      "key": "autoscan.events_retention_days",
+      "label": "Keep autoscan events for",
+      "type": "number",
+      "unit": "days"
+     },
+     {
+      "key": "opslog.capture_level",
+      "label": "Lowest level saved",
+      "type": "select",
+      "options": [
+       [
+        "debug",
+        "Debug"
+       ],
+       [
+        "info",
+        "Info"
+       ],
+       [
+        "warn",
+        "Warn"
+       ],
+       [
+        "error",
+        "Error"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

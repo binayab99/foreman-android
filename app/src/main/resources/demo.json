@@ -1,0 +1,1697 @@
+{
+ "settings": {
+  "branding.server_name": "Demo server",
+  "branding.login_subtitle": "",
+  "server.public_url": "",
+  "server.lan_discovery": "false",
+  "server.local_url": "",
+  "clientip.trusted_proxies": "",
+  "database.max_connections": "25",
+  "direct_connections.enabled": "false",
+  "direct_connections.port_mapping": "false",
+  "direct_connections.stun_servers": "",
+  "direct_connections.announced_endpoints": "",
+  "redis.db": "0",
+  "auth.local_password_login": "true",
+  "signup.enabled": "false",
+  "password_reset.self_service_enabled": "true",
+  "auth.password_min_length": "8",
+  "auth.password_require_uppercase": "false",
+  "auth.password_require_special": "false",
+  "auth.email_auto_match": "false",
+  "auth.user_api_keys": "true",
+  "auth.access_token_expiry": "1h",
+  "auth.refresh_token_expiry": "720h",
+  "media_servers.allow_private_destinations": "false",
+  "catalog.scope_versions_to_library": "false",
+  "catalog.show_unavailable_episodes": "false",
+  "metadata.fallback_language": "en",
+  "scanner.realtime_monitoring": "true",
+  "scanner.workers": "4",
+  "matcher.workers": "2",
+  "metadata.image_workers": "0",
+  "metadata.person_refresh_per_minute": "30",
+  "matcher.batch_size": "20",
+  "access.unrated_content": "hide",
+  "subtitles.auto_sync": "false",
+  "subtitles.sync_execution": "local",
+  "subtitles.sync_node_capacity": "1",
+  "scanner.schedule": "0 3 * * *",
+  "scanner.file_removal_grace": "24h",
+  "scanner.empty_trash_after_scan": "false",
+  "metadata.saved_languages": "en",
+  "catalog.extra_rating_sources": "",
+  "playback.chapter_thumbnail_execution": "local",
+  "playback.trickplay_execution": "local",
+  "playback.preview_image_width": "320",
+  "playback.trickplay_interval_seconds": "10",
+  "playback.chapter_thumbnail_workers": "1",
+  "playback.trickplay_workers": "1",
+  "playback.chapter_thumbnail_hdr_policy": "best_effort",
+  "playback.chapter_thumbnail_software_tone_map_enabled": "false",
+  "playback.watched_threshold": "90",
+  "playback.transcode_enabled": "true",
+  "playback.hw_accel": "auto",
+  "playback.transcode_preset": "balanced",
+  "allow_4k_transcode": "false",
+  "playback.prefer_lower_version_transcode": "false",
+  "playback.allow_hevc_encoding": "true",
+  "playback.transcode_hardware_tone_map_enabled": "true",
+  "playback.transcode_software_tone_map_enabled": "false",
+  "enable_transcode_throttle": "true",
+  "transcode_throttle_seconds": "120",
+  "playback.transcode_dir": "",
+  "playback.ffmpeg_path": "",
+  "playback.segment_retention_seconds": "300",
+  "playback.copy_keyframe_playlist": "false",
+  "playback.bandwidth_probe_automatic": "true",
+  "playback.bandwidth_probe_max_age_days": "7",
+  "markers.mode": "local",
+  "markers.detect_intros": "true",
+  "markers.detect_credits": "true",
+  "markers.online_storage": "stored",
+  "markers.lazy_playback": "false",
+  "markers.detection_workers": "1",
+  "playback.min_resume_unit": "percent",
+  "playback.min_resume_threshold": "5",
+  "playback.min_resume_minutes": "2",
+  "playback.paused_session_timeout_minutes": "30",
+  "playback.routing.direct_play_egress": "prefer_proxy",
+  "playback.routing.remux_execution": "prefer_transcode",
+  "playback.routing.remux_egress": "prefer_proxy",
+  "playback.routing.video_transcode_execution": "prefer_transcode",
+  "playback.routing.video_transcode_egress": "prefer_proxy",
+  "download.enabled": "true",
+  "download.transcode_enabled": "false",
+  "download.max_concurrent_prepares": "0",
+  "download.artifact_dir": "",
+  "download.artifact_max_bytes": "50000000000",
+  "download.artifact_disk_ceiling_percent": "90",
+  "download.server_bandwidth_mbps": "0",
+  "download.user_bandwidth_mbps": "0",
+  "download.max_concurrent_per_user": "0",
+  "download.max_per_period": "0",
+  "download.period_duration": "24h",
+  "download.local_transcode_fallback": "false",
+  "download.artifact_cache_hours": "72",
+  "catalog.search.provider": "postgres",
+  "catalog.search.meilisearch.url": "",
+  "catalog.search.meilisearch.matching_strategy": "last",
+  "catalog.search.meilisearch.semantic_enabled": "false",
+  "catalog.search.meilisearch.index": "",
+  "catalog.search.meilisearch.timeout_ms": "500",
+  "catalog.search.meilisearch.sync_batch_size": "500",
+  "catalog.search.meilisearch.semantic_ratio": "0.5",
+  "subtitle_ai.enabled": "false",
+  "subtitle_ai.transcribe_enabled": "false",
+  "metadata_ai.enabled": "false",
+  "metadata_ai.on_view": "off",
+  "understory.enabled": "false",
+  "ai.max_concurrent_jobs": "2",
+  "subtitle_ai.batch_size": "20",
+  "subtitle_ai.context_neighbors": "2",
+  "subtitle_ai.asr_chunk_seconds": "300",
+  "subtitle_ai.transcribe_quota_jobs": "0",
+  "subtitle_ai.transcribe_quota_period": "day",
+  "ai.chat_model": "",
+  "ai.reasoning_effort": "",
+  "ai.asr_model": "",
+  "recommendations.enabled": "true",
+  "recommendations.embedding_model": "",
+  "recommendations.diversity_lambda": "0.7",
+  "recommendations.taste_decay_half_life_days": "90",
+  "recommendations.taste_profiles_cron": "0 2 * * *",
+  "recommendations.embeddings_cron": "30 2 * * *",
+  "recommendations.cowatch_cron": "0 4 * * 0",
+  "recommendations.recommendations_cron": "30 4 * * *",
+  "watch_companion.enabled": "false",
+  "watch_companion.chat_model": "",
+  "overlays.enabled": "true",
+  "branding.accent_color": "#3B82F6",
+  "theme.catalog_url": "",
+  "discord.client_id": "",
+  "notifications.apple_push_delivery_enabled": "false",
+  "notifications.android_push_delivery_enabled": "false",
+  "notifications.email.allow_per_episode": "false",
+  "notifications.email.digest_hour": "8",
+  "notifications.discord.allow_per_episode": "false",
+  "notifications.discord.poster_mode": "provider",
+  "notifications.discord.digest_hour": "8",
+  "notifications.webhooks.max_per_profile": "5",
+  "notifications.webhooks.allow_private_destinations": "false",
+  "notifications.server_channels.batch_seconds": "300",
+  "notifications.server_channels.mention_requesters": "false",
+  "notifications.ui_enabled": "true",
+  "notifications.web_push_enabled": "false",
+  "notifications.email_enabled": "false",
+  "notifications.discord_enabled": "false",
+  "notifications.webhooks_enabled": "false",
+  "notifications.server_channels_enabled": "false",
+  "email.enabled": "false",
+  "email.from_address": "",
+  "email.from_name": "Demo server",
+  "email.smtp_host": "",
+  "email.smtp_port": "587",
+  "email.smtp_security": "starttls",
+  "email.smtp_username": "",
+  "jellyfin_compat.enabled": "false",
+  "jellyfin_compat.public_url": "",
+  "jellyfin_compat.emulated_server_version": "",
+  "jellyfin_compat.session_ttl": "720h",
+  "jellyfin_compat.playback_session_ttl": "24h",
+  "jellyfin_compat.address_stream_grant_enabled": "false",
+  "jellyfin_compat.web_install_dir": "",
+  "audiobookshelf_compat.enabled": "false",
+  "s3.public_url_auth": "presigned",
+  "s3.public_token_param": "verify",
+  "s3.public_token_ttl": "3600",
+  "artwork.storage_backend": "auto",
+  "artwork.local_path": "",
+  "metadata.cache_images": "true",
+  "s3.public_endpoint": "",
+  "s3.public_bucket": "",
+  "s3.public_key_prefix": "",
+  "s3.public_region": "",
+  "s3.public_path_style": "false",
+  "s3.public_read_endpoint": "",
+  "s3.private_endpoint": "",
+  "s3.private_bucket": "",
+  "s3.private_key_prefix": "",
+  "s3.private_region": "",
+  "s3.private_path_style": "false",
+  "backup.enabled": "true",
+  "backup.time": "04:00",
+  "backup.keep": "7",
+  "backup.before_upgrade": "true",
+  "backup.include_subtitles": "false",
+  "backup.include_intro_fingerprints": "false",
+  "backup.destination": "default",
+  "backup.s3.endpoint": "",
+  "backup.s3.bucket": "",
+  "backup.s3.key_prefix": "",
+  "backup.s3.region": "",
+  "backup.s3.path_style": "false",
+  "server.log_level": "info",
+  "server.log_quiet": "",
+  "opslog.retention_days": "14",
+  "opslog.max_size_mb": "512",
+  "opslog.max_rows": "1000000",
+  "policy.decision_log_retention_days": "7",
+  "policy.decision_log_verbosity": "digest",
+  "activitylog.retention_days": "90",
+  "diagnostics.uploads_enabled": "false",
+  "diagnostics.retention_days": "30",
+  "taskmanager.history_retention_days": "30",
+  "autoscan.events_retention_days": "14",
+  "opslog.capture_level": "info",
+  "ratelimit.enabled": "true",
+  "ratelimit.auth.login.burst": "10",
+  "ratelimit.auth.login.requests_per_minute": "20",
+  "ratelimit.auth.password_reset.burst": "5",
+  "ratelimit.auth.password_reset.requests_per_minute": "10",
+  "playback.segment_duration": "6",
+  "opslog.enabled": "true",
+  "policy.editor_enabled": "false"
+ },
+ "restart_keys": [
+  "playback.hw_accel",
+  "database.max_connections",
+  "redis.db",
+  "server.log_level"
+ ],
+ "status": {
+  "started_at": "@-4320",
+  "restart_required": false,
+  "restart_required_reasons": [],
+  "health": {
+   "postgres": {
+    "configured": true,
+    "ok": true,
+    "latency_ms": 0.8
+   },
+   "redis": {
+    "configured": true,
+    "ok": true,
+    "latency_ms": 0.3
+   },
+   "errors_24h": 2,
+   "warnings_24h": 3
+  }
+ },
+ "build": {
+  "display": "Demo"
+ },
+ "resources": {
+  "stale": false,
+  "system": {
+   "cpu_pct": 23,
+   "cores": 8,
+   "load1": 1.42,
+   "mem_total_mb": 16384,
+   "mem_used_mb": 6900,
+   "net_rx_bps": 410000,
+   "net_tx_bps": 3900000,
+   "disks": [
+    {
+     "path": "/media",
+     "total_gb": 8000,
+     "used_gb": 5120,
+     "scratch": false
+    },
+    {
+     "path": "/transcode",
+     "total_gb": 500,
+     "used_gb": 62,
+     "scratch": true
+    }
+   ]
+  },
+  "gpu": [
+   {
+    "device": "/dev/dri/renderD128",
+    "vendor": "Intel",
+    "render_busy_pct": 18,
+    "video_busy_pct": 31,
+    "total_busy_pct": 0,
+    "sessions": 1
+   }
+  ]
+ },
+ "stats": {
+  "total_items": 1284,
+  "total_files": 1977,
+  "total_storage_bytes": 5120000000000
+ },
+ "request_settings": {
+  "requests_enabled": true,
+  "global_auto_approval_enabled": false,
+  "force_dual_quality": false,
+  "watchlist_requests": false,
+  "global_max_requests": 10,
+  "global_window_days": 7
+ },
+ "folders": [
+  "/media",
+  "/media/movies",
+  "/media/series",
+  "/media/audiobooks",
+  "/media/home-videos",
+  "/media/documentaries",
+  "/backup"
+ ],
+ "providers": [
+  {
+   "plugin_installation_id": "1",
+   "capability_id": "metadata",
+   "provider_slug": "Film facts",
+   "priority": 0,
+   "enabled": true
+  },
+  {
+   "plugin_installation_id": "2",
+   "capability_id": "metadata",
+   "provider_slug": "Series index",
+   "priority": 1,
+   "enabled": true
+  },
+  {
+   "plugin_installation_id": "0",
+   "capability_id": "nfo",
+   "provider_slug": "Local files",
+   "priority": 2,
+   "enabled": false,
+   "local": true
+  }
+ ],
+ "backups": {
+  "enabled": true,
+  "keep": 7,
+  "destination_available": true,
+  "busy": false,
+  "last_success_at": "@-1200",
+  "warnings": []
+ },
+ "lists": {
+  "/libraries": [
+   {
+    "id": "1",
+    "name": "Movies",
+    "type": "movies",
+    "sort_order": 1,
+    "enabled": true,
+    "paths": [
+     "/media/movies"
+    ],
+    "last_scanned_at": "@-190",
+    "scan_warning_code": "",
+    "scan_warning_message": "",
+    "metadata_language": "",
+    "realtime_monitoring": true,
+    "intro_detection_enabled": false,
+    "chapter_thumbnails_supported": true,
+    "chapter_thumbnails_enabled": true,
+    "trickplay_supported": true,
+    "trickplay_enabled": true,
+    "trickplay_generate": true,
+    "box_sets_enabled": true,
+    "box_sets_in_search": false,
+    "auto_translate_metadata": false
+   },
+   {
+    "id": "2",
+    "name": "Series",
+    "type": "series",
+    "sort_order": 2,
+    "enabled": true,
+    "paths": [
+     "/media/series"
+    ],
+    "last_scanned_at": "@-185",
+    "scan_warning_code": "",
+    "scan_warning_message": "",
+    "metadata_language": "",
+    "realtime_monitoring": true,
+    "intro_detection_enabled": true,
+    "chapter_thumbnails_supported": true,
+    "chapter_thumbnails_enabled": true,
+    "trickplay_supported": true,
+    "trickplay_enabled": true,
+    "trickplay_generate": true,
+    "box_sets_enabled": false,
+    "box_sets_in_search": false,
+    "auto_translate_metadata": false
+   },
+   {
+    "id": "3",
+    "name": "Audiobooks",
+    "type": "audiobooks",
+    "sort_order": 3,
+    "enabled": true,
+    "paths": [
+     "/media/audiobooks"
+    ],
+    "last_scanned_at": "@-1500",
+    "scan_warning_code": "",
+    "scan_warning_message": "",
+    "metadata_language": "",
+    "realtime_monitoring": true,
+    "intro_detection_enabled": false,
+    "chapter_thumbnails_supported": false,
+    "chapter_thumbnails_enabled": true,
+    "trickplay_supported": false,
+    "trickplay_enabled": true,
+    "trickplay_generate": true,
+    "box_sets_enabled": false,
+    "box_sets_in_search": false,
+    "auto_translate_metadata": false
+   },
+   {
+    "id": "4",
+    "name": "Home videos",
+    "type": "mixed",
+    "sort_order": 4,
+    "enabled": true,
+    "paths": [
+     "/media/home-videos"
+    ],
+    "last_scanned_at": "",
+    "scan_warning_code": "",
+    "scan_warning_message": "",
+    "metadata_language": "",
+    "realtime_monitoring": false,
+    "intro_detection_enabled": false,
+    "chapter_thumbnails_supported": false,
+    "chapter_thumbnails_enabled": true,
+    "trickplay_supported": false,
+    "trickplay_enabled": true,
+    "trickplay_generate": true,
+    "box_sets_enabled": false,
+    "box_sets_in_search": false,
+    "auto_translate_metadata": false
+   }
+  ],
+  "/admin/users": [
+   {
+    "id": "1",
+    "username": "demo",
+    "email": "demo@example.org",
+    "role": "admin",
+    "enabled": true,
+    "is_owner": true,
+    "last_active_at": "@-1",
+    "created_at": "@-300000",
+    "download_allowed": null,
+    "transcode_allowed": null,
+    "audio_transcode_allowed": null,
+    "download_transcode_allowed": null,
+    "requests_allowed": null,
+    "permissions": [],
+    "max_streams": null,
+    "max_transcodes": null,
+    "max_profiles": null,
+    "max_remote_stream_bitrate_kbps": null,
+    "max_local_stream_bitrate_kbps": null,
+    "max_playback_quality": null,
+    "library_ids": null,
+    "effective_policy": {
+     "download_allowed": true,
+     "transcode_allowed": true,
+     "audio_transcode_allowed": true,
+     "download_transcode_allowed": false,
+     "requests_allowed": true,
+     "max_streams": 4,
+     "max_transcodes": 2,
+     "max_profiles": 5,
+     "max_remote_stream_bitrate_kbps": 0,
+     "max_local_stream_bitrate_kbps": 0,
+     "max_playback_quality": ""
+    }
+   },
+   {
+    "id": "2",
+    "username": "sam",
+    "email": "sam@example.org",
+    "role": "user",
+    "enabled": true,
+    "is_owner": false,
+    "last_active_at": "@-3",
+    "created_at": "@-200000",
+    "download_allowed": null,
+    "transcode_allowed": null,
+    "audio_transcode_allowed": null,
+    "download_transcode_allowed": null,
+    "requests_allowed": null,
+    "permissions": [],
+    "max_streams": null,
+    "max_transcodes": null,
+    "max_profiles": null,
+    "max_remote_stream_bitrate_kbps": null,
+    "max_local_stream_bitrate_kbps": null,
+    "max_playback_quality": null,
+    "library_ids": null,
+    "effective_policy": {
+     "download_allowed": true,
+     "transcode_allowed": true,
+     "audio_transcode_allowed": true,
+     "download_transcode_allowed": false,
+     "requests_allowed": true,
+     "max_streams": 4,
+     "max_transcodes": 2,
+     "max_profiles": 5,
+     "max_remote_stream_bitrate_kbps": 0,
+     "max_local_stream_bitrate_kbps": 0,
+     "max_playback_quality": ""
+    }
+   },
+   {
+    "id": "3",
+    "username": "robin",
+    "email": "robin@example.org",
+    "role": "user",
+    "enabled": true,
+    "is_owner": false,
+    "last_active_at": "@-55",
+    "created_at": "@-150000",
+    "download_allowed": null,
+    "transcode_allowed": null,
+    "audio_transcode_allowed": null,
+    "download_transcode_allowed": null,
+    "requests_allowed": null,
+    "permissions": [
+     "marker_edit"
+    ],
+    "max_streams": 2,
+    "max_transcodes": null,
+    "max_profiles": null,
+    "max_remote_stream_bitrate_kbps": null,
+    "max_local_stream_bitrate_kbps": null,
+    "max_playback_quality": null,
+    "library_ids": null,
+    "effective_policy": {
+     "download_allowed": true,
+     "transcode_allowed": true,
+     "audio_transcode_allowed": true,
+     "download_transcode_allowed": false,
+     "requests_allowed": true,
+     "max_streams": 4,
+     "max_transcodes": 2,
+     "max_profiles": 5,
+     "max_remote_stream_bitrate_kbps": 0,
+     "max_local_stream_bitrate_kbps": 0,
+     "max_playback_quality": ""
+    }
+   },
+   {
+    "id": "4",
+    "username": "guest",
+    "email": "guest@example.org",
+    "role": "user",
+    "enabled": false,
+    "is_owner": false,
+    "last_active_at": "",
+    "created_at": "@-9000",
+    "download_allowed": null,
+    "transcode_allowed": null,
+    "audio_transcode_allowed": null,
+    "download_transcode_allowed": null,
+    "requests_allowed": null,
+    "permissions": [],
+    "max_streams": null,
+    "max_transcodes": null,
+    "max_profiles": null,
+    "max_remote_stream_bitrate_kbps": null,
+    "max_local_stream_bitrate_kbps": null,
+    "max_playback_quality": null,
+    "library_ids": null,
+    "effective_policy": {
+     "download_allowed": true,
+     "transcode_allowed": true,
+     "audio_transcode_allowed": true,
+     "download_transcode_allowed": false,
+     "requests_allowed": true,
+     "max_streams": 4,
+     "max_transcodes": 2,
+     "max_profiles": 5,
+     "max_remote_stream_bitrate_kbps": 0,
+     "max_local_stream_bitrate_kbps": 0,
+     "max_playback_quality": ""
+    }
+   }
+  ],
+  "/login-sessions": [
+   {
+    "id": "ls1",
+    "user_id": "1",
+    "device_name": "Office laptop",
+    "device_platform": "web",
+    "ip_address": "192.0.2.11",
+    "created_at": "@-1",
+    "last_seen_at": "@-1",
+    "current": false
+   },
+   {
+    "id": "ls2",
+    "user_id": "2",
+    "device_name": "Living room",
+    "device_platform": "android_tv",
+    "ip_address": "192.0.2.12",
+    "created_at": "@-3",
+    "last_seen_at": "@-3",
+    "current": false
+   },
+   {
+    "id": "ls3",
+    "user_id": "2",
+    "device_name": "Phone",
+    "device_platform": "android",
+    "ip_address": "192.0.2.13",
+    "created_at": "@-400",
+    "last_seen_at": "@-400",
+    "current": false
+   },
+   {
+    "id": "ls4",
+    "user_id": "3",
+    "device_name": "Tablet",
+    "device_platform": "ios",
+    "ip_address": "192.0.2.14",
+    "created_at": "@-55",
+    "last_seen_at": "@-55",
+    "current": false
+   }
+  ],
+  "/admin/plugins/installations": [
+   {
+    "id": "1",
+    "plugin_id": "demo.film-facts",
+    "presentation": {
+     "display_name": "Film facts",
+     "summary": "Titles, descriptions and posters for films."
+    },
+    "version": "1.4.0",
+    "available_version": "1.5.0",
+    "enabled": true,
+    "updates_paused": false,
+    "update_policy": "notify",
+    "repository_name": "Demo repository",
+    "runtime": {
+     "state": "stopped",
+     "resident": false,
+     "last_error": ""
+    },
+    "global_config_schema": [
+     {
+      "key": "main",
+      "title": "Connection",
+      "description": "How the plugin reaches its source.",
+      "required": true,
+      "admin_form": {
+       "fields": [
+        {
+         "key": "api_key",
+         "label": "API key",
+         "control": "text",
+         "secret": true,
+         "required": true
+        },
+        {
+         "key": "language",
+         "label": "Language",
+         "control": "select",
+         "default_value": "en",
+         "options": [
+          {
+           "value": "en",
+           "label": "English"
+          },
+          {
+           "value": "de",
+           "label": "German"
+          },
+          {
+           "value": "ja",
+           "label": "Japanese"
+          }
+         ]
+        },
+        {
+         "key": "adult",
+         "label": "Include adult titles",
+         "control": "switch",
+         "default_value": "false"
+        },
+        {
+         "key": "timeout",
+         "label": "Seconds to wait",
+         "control": "number",
+         "default_value": "10"
+        }
+       ]
+      }
+     }
+    ],
+    "global_configs": [
+     {
+      "key": "main",
+      "value": {
+       "language": "en",
+       "adult": false,
+       "timeout": 10
+      },
+      "configured_secrets": [
+       "api_key"
+      ]
+     }
+    ],
+    "task_bindings": [],
+    "capabilities": [],
+    "connection_check_supported": true
+   },
+   {
+    "id": "2",
+    "plugin_id": "demo.series-index",
+    "presentation": {
+     "display_name": "Series index",
+     "summary": "Seasons, episodes and air dates."
+    },
+    "version": "2.1.3",
+    "available_version": "2.1.3",
+    "enabled": true,
+    "updates_paused": false,
+    "update_policy": "notify",
+    "repository_name": "Demo repository",
+    "runtime": {
+     "state": "stopped",
+     "resident": false,
+     "last_error": ""
+    },
+    "global_config_schema": [],
+    "global_configs": [],
+    "task_bindings": [
+     {
+      "capability_id": "refresh",
+      "enabled": true,
+      "trigger": {
+       "type": "daily",
+       "time_of_day": "05:00"
+      }
+     }
+    ],
+    "capabilities": [
+     {
+      "id": "refresh",
+      "display_name": "Refresh air dates"
+     }
+    ],
+    "connection_check_supported": false
+   },
+   {
+    "id": "3",
+    "plugin_id": "demo.subtitle-finder",
+    "presentation": {
+     "display_name": "Subtitle finder",
+     "summary": "Looks for missing subtitles."
+    },
+    "version": "0.9.2",
+    "available_version": "0.9.2",
+    "enabled": true,
+    "updates_paused": false,
+    "update_policy": "notify",
+    "repository_name": "Demo repository",
+    "runtime": {
+     "state": "failed",
+     "resident": false,
+     "last_error": "The subtitle service refused the sign-in. Check the account in the settings."
+    },
+    "global_config_schema": [],
+    "global_configs": [],
+    "task_bindings": [],
+    "capabilities": [],
+    "connection_check_supported": false
+   }
+  ],
+  "/admin/plugins/catalog": [
+   {
+    "id": "demo.film-facts",
+    "plugin_id": "demo.film-facts",
+    "presentation": {
+     "display_name": "Film facts",
+     "summary": "Titles, descriptions and posters for films."
+    },
+    "version": "1.5.0",
+    "repository_id": "1",
+    "repository_name": "Demo repository",
+    "source_kind": "official"
+   },
+   {
+    "id": "demo.series-index",
+    "plugin_id": "demo.series-index",
+    "presentation": {
+     "display_name": "Series index",
+     "summary": "Seasons, episodes and air dates."
+    },
+    "version": "2.1.3",
+    "repository_id": "1",
+    "repository_name": "Demo repository",
+    "source_kind": "official"
+   },
+   {
+    "id": "demo.subtitle-finder",
+    "plugin_id": "demo.subtitle-finder",
+    "presentation": {
+     "display_name": "Subtitle finder",
+     "summary": "Looks for missing subtitles."
+    },
+    "version": "0.9.2",
+    "repository_id": "1",
+    "repository_name": "Demo repository",
+    "source_kind": "official"
+   },
+   {
+    "id": "demo.lyrics",
+    "plugin_id": "demo.lyrics",
+    "presentation": {
+     "display_name": "Lyrics",
+     "summary": "Lyrics next to your music."
+    },
+    "version": "1.0.0",
+    "repository_id": "1",
+    "repository_name": "Demo repository",
+    "source_kind": "official"
+   },
+   {
+    "id": "demo.book-covers",
+    "plugin_id": "demo.book-covers",
+    "presentation": {
+     "display_name": "Book covers",
+     "summary": "Covers for audiobooks and e-books."
+    },
+    "version": "0.4.1",
+    "repository_id": "1",
+    "repository_name": "Community",
+    "source_kind": "external"
+   }
+  ],
+  "/admin/plugins/repositories": [
+   {
+    "id": "1",
+    "display_name": "Demo repository",
+    "url": "https://example.org/plugins",
+    "enabled": true,
+    "managed": true
+   },
+   {
+    "id": "2",
+    "display_name": "Community",
+    "url": "https://example.org/community",
+    "enabled": true,
+    "managed": false
+   }
+  ],
+  "/admin/tasks": [
+   {
+    "id": "scan",
+    "key": "scan",
+    "name": "Scan libraries",
+    "category": "library",
+    "description": "Looks for new, changed and removed files.",
+    "state": "idle",
+    "progress": 0,
+    "manual_only": false,
+    "triggers": [
+     {
+      "type": "daily",
+      "time_of_day": "03:00"
+     }
+    ],
+    "next_run_at": "@250",
+    "last_execution": {
+     "completed_at": "@-190",
+     "status": "completed"
+    },
+    "history": [
+     {
+      "started_at": "@-190",
+      "duration_ms": 95000,
+      "status": "completed",
+      "error_message": ""
+     }
+    ]
+   },
+   {
+    "id": "refresh",
+    "key": "refresh",
+    "name": "Refresh metadata",
+    "category": "library",
+    "description": "Asks the providers for newer information.",
+    "state": "idle",
+    "progress": 0,
+    "manual_only": false,
+    "triggers": [
+     {
+      "type": "daily",
+      "time_of_day": "04:00"
+     }
+    ],
+    "next_run_at": "@40",
+    "last_execution": {
+     "completed_at": "@-1400",
+     "status": "completed"
+    },
+    "history": [
+     {
+      "started_at": "@-1400",
+      "duration_ms": 420000,
+      "status": "completed",
+      "error_message": ""
+     }
+    ]
+   },
+   {
+    "id": "cleanup",
+    "key": "cleanup",
+    "name": "Clean up transcodes",
+    "category": "maintenance",
+    "description": "Removes converted video that is no longer needed.",
+    "state": "idle",
+    "progress": 0,
+    "manual_only": false,
+    "triggers": [
+     {
+      "type": "interval",
+      "interval_ms": 3600000
+     }
+    ],
+    "next_run_at": "@30",
+    "last_execution": {
+     "completed_at": "@-30",
+     "status": "completed"
+    },
+    "history": [
+     {
+      "started_at": "@-30",
+      "duration_ms": 4000,
+      "status": "completed",
+      "error_message": ""
+     }
+    ]
+   },
+   {
+    "id": "backup",
+    "key": "backup",
+    "name": "Back up the database",
+    "category": "maintenance",
+    "description": "Saves a copy of the database.",
+    "state": "idle",
+    "progress": 0,
+    "manual_only": false,
+    "triggers": [
+     {
+      "type": "daily",
+      "time_of_day": "04:30"
+     }
+    ],
+    "next_run_at": "@240",
+    "last_execution": {
+     "completed_at": "@-1200",
+     "status": "completed"
+    },
+    "history": [
+     {
+      "started_at": "@-1200",
+      "duration_ms": 21000,
+      "status": "completed",
+      "error_message": ""
+     }
+    ]
+   },
+   {
+    "id": "plugins",
+    "key": "plugins",
+    "name": "Check plugin updates",
+    "category": "plugins",
+    "description": "Looks for newer versions of the plugins.",
+    "state": "idle",
+    "progress": 0,
+    "manual_only": false,
+    "triggers": [
+     {
+      "type": "daily",
+      "time_of_day": "12:00"
+     }
+    ],
+    "next_run_at": "@840",
+    "last_execution": {
+     "completed_at": "@-600",
+     "status": "completed"
+    },
+    "history": [
+     {
+      "started_at": "@-600",
+      "duration_ms": 3000,
+      "status": "completed",
+      "error_message": ""
+     }
+    ]
+   }
+  ],
+  "/admin/nodes": [
+   {
+    "id": "n1",
+    "name": "Garage box",
+    "url": "https://node.example.org",
+    "type": "transcode",
+    "enabled": true,
+    "healthy": true,
+    "active_jobs": 1,
+    "egress_kbps": 0,
+    "drain_requested": false,
+    "drain_state": "",
+    "env_managed": []
+   }
+  ],
+  "/admin/jobs": [
+   {
+    "id": "j1",
+    "kind": "metadata_refresh",
+    "state": "running",
+    "library_name": "Series",
+    "created_at": "@-6",
+    "finished_at": "",
+    "terminal": false,
+    "cancelable": true,
+    "progress": {
+     "current": 148,
+     "total": 420
+    }
+   },
+   {
+    "id": "j2",
+    "kind": "library_scan",
+    "state": "completed",
+    "library_name": "Movies",
+    "created_at": "@-190",
+    "finished_at": "@-190",
+    "terminal": true,
+    "cancelable": false,
+    "progress": {
+     "current": 0,
+     "total": 0
+    }
+   },
+   {
+    "id": "j3",
+    "kind": "library_scan",
+    "state": "completed",
+    "library_name": "Series",
+    "created_at": "@-185",
+    "finished_at": "@-185",
+    "terminal": true,
+    "cancelable": false,
+    "progress": {
+     "current": 0,
+     "total": 0
+    }
+   }
+  ],
+  "/admin/logs/app": [
+   {
+    "id": "l1",
+    "level": "error",
+    "timestamp": "@-42",
+    "component": "plugins",
+    "message": "plugin call failed",
+    "attrs": {
+     "error": "sign-in refused",
+     "plugin": "demo.subtitle-finder"
+    }
+   },
+   {
+    "id": "l2",
+    "level": "warn",
+    "timestamp": "@-75",
+    "component": "scanner",
+    "message": "file could not be read",
+    "attrs": {
+     "path": "/media/movies/broken.mkv"
+    }
+   },
+   {
+    "id": "l3",
+    "level": "warn",
+    "timestamp": "@-180",
+    "component": "playback",
+    "message": "client asked for an unknown subtitle track",
+    "attrs": {
+     "client": "Web"
+    }
+   },
+   {
+    "id": "l4",
+    "level": "info",
+    "timestamp": "@-185",
+    "component": "scanner",
+    "message": "library scan finished",
+    "attrs": {
+     "library": "Series",
+     "added": "3"
+    }
+   },
+   {
+    "id": "l5",
+    "level": "info",
+    "timestamp": "@-190",
+    "component": "scanner",
+    "message": "library scan finished",
+    "attrs": {
+     "library": "Movies",
+     "added": "1"
+    }
+   },
+   {
+    "id": "l6",
+    "level": "error",
+    "timestamp": "@-900",
+    "component": "metadata",
+    "message": "provider did not answer in time",
+    "attrs": {
+     "error": "timeout after 10s",
+     "provider": "Film facts"
+    }
+   },
+   {
+    "id": "l7",
+    "level": "warn",
+    "timestamp": "@-1100",
+    "component": "matcher",
+    "message": "no provider knows this title",
+    "attrs": {
+     "title": "Holiday 2019"
+    }
+   },
+   {
+    "id": "l8",
+    "level": "info",
+    "timestamp": "@-1200",
+    "component": "backup",
+    "message": "backup finished",
+    "attrs": {
+     "size": "48 MB"
+    }
+   }
+  ],
+  "/admin/logs/audit": [
+   {
+    "id": "a1",
+    "method": "PUT",
+    "path": "/api/v2/admin/settings",
+    "timestamp": "@-65",
+    "user_id": "1",
+    "client_ip": "192.0.2.10",
+    "status_code": 200,
+    "action": "settings.update",
+    "changes": [
+     {
+      "field": "playback.transcode_preset",
+      "before": "speed",
+      "after": "balanced"
+     }
+    ]
+   },
+   {
+    "id": "a2",
+    "method": "PATCH",
+    "path": "/api/v2/libraries/2",
+    "timestamp": "@-300",
+    "user_id": "1",
+    "client_ip": "192.0.2.10",
+    "status_code": 200,
+    "action": "library.update",
+    "changes": [
+     {
+      "field": "intro_detection_enabled",
+      "before": "false",
+      "after": "true"
+     }
+    ]
+   },
+   {
+    "id": "a3",
+    "method": "POST",
+    "path": "/api/v2/admin/users",
+    "timestamp": "@-9000",
+    "user_id": "1",
+    "client_ip": "192.0.2.10",
+    "status_code": 200,
+    "action": "user.create",
+    "changes": []
+   },
+   {
+    "id": "a4",
+    "method": "GET",
+    "path": "/api/v2/admin/stats",
+    "timestamp": "@-1",
+    "user_id": "1",
+    "client_ip": "192.0.2.10",
+    "status_code": 200,
+    "action": "",
+    "changes": []
+   },
+   {
+    "id": "a5",
+    "method": "DELETE",
+    "path": "/api/v2/admin/api-keys/7",
+    "timestamp": "@-2000",
+    "user_id": "3",
+    "client_ip": "192.0.2.10",
+    "status_code": 403,
+    "action": "",
+    "changes": []
+   }
+  ],
+  "/admin/api-keys": [
+   {
+    "id": "1",
+    "label": "Home automation",
+    "key_prefix": "sa_demo1",
+    "username": "demo",
+    "last_used_at": "@-12"
+   },
+   {
+    "id": "2",
+    "label": "Backup script",
+    "key_prefix": "sa_demo2",
+    "username": "demo",
+    "last_used_at": ""
+   }
+  ],
+  "/admin/invitations": [
+   {
+    "id": "1",
+    "email": "alex@example.org",
+    "note": "",
+    "role": "user",
+    "status": "pending",
+    "expires_at": "@8000",
+    "invited_by_name": "demo"
+   },
+   {
+    "id": "2",
+    "email": "robin@example.org",
+    "note": "",
+    "role": "user",
+    "status": "claimed",
+    "expires_at": "@-140000",
+    "invited_by_name": "demo"
+   }
+  ],
+  "/admin/invite-codes": [
+   {
+    "id": "1",
+    "code": "FAMILY24",
+    "label": "Family",
+    "use_count": 2,
+    "max_uses": 5,
+    "enabled": true
+   }
+  ],
+  "/admin/requests": [
+   {
+    "id": "r1",
+    "title": "Charge",
+    "year": 2022,
+    "media_type": "movie",
+    "view": "needs_approval",
+    "status": "pending",
+    "created_at": "@-90",
+    "seasons": null,
+    "outcome_reason": "",
+    "last_error": ""
+   },
+   {
+    "id": "r2",
+    "title": "Pioneer One",
+    "year": 2010,
+    "media_type": "series",
+    "view": "needs_approval",
+    "status": "pending",
+    "created_at": "@-600",
+    "seasons": [
+     1
+    ],
+    "outcome_reason": "",
+    "last_error": ""
+   },
+   {
+    "id": "r3",
+    "title": "Coffee Run",
+    "year": 2020,
+    "media_type": "movie",
+    "view": "in_progress",
+    "status": "downloading",
+    "created_at": "@-1500",
+    "seasons": null,
+    "outcome_reason": "",
+    "last_error": ""
+   },
+   {
+    "id": "r4",
+    "title": "The Daily Dweebs",
+    "year": 2017,
+    "media_type": "movie",
+    "view": "failed",
+    "status": "failed",
+    "created_at": "@-4000",
+    "seasons": null,
+    "outcome_reason": "",
+    "last_error": "Nothing suitable was found."
+   },
+   {
+    "id": "r5",
+    "title": "Spring",
+    "year": 2019,
+    "media_type": "movie",
+    "view": "done",
+    "status": "completed",
+    "created_at": "@-20000",
+    "seasons": null,
+    "outcome_reason": "",
+    "last_error": ""
+   }
+  ],
+  "/admin/issues": [
+   {
+    "id": "i1",
+    "target": {
+     "title": "Sintel"
+    },
+    "category": "subtitles",
+    "numbering": "",
+    "report_count": 2,
+    "latest_description": "The English subtitles are about two seconds late.",
+    "status": "open",
+    "updated_at": "@-130",
+    "etag": "1",
+    "version": {
+     "label": "1080p"
+    },
+    "files": [
+     {
+      "file_path": "/media/movies/Sintel.mkv",
+      "library_name": "Movies",
+      "resolution": "1080p",
+      "video_codec": "h264",
+      "present": true
+     }
+    ],
+    "reports": [
+     {
+      "reporter_name": "sam",
+      "description": "The English subtitles are about two seconds late.",
+      "position_ms": 312000,
+      "created_at": "@-130"
+     }
+    ],
+    "activity": []
+   },
+   {
+    "id": "i2",
+    "target": {
+     "title": "Big Buck Bunny"
+    },
+    "category": "audio",
+    "numbering": "",
+    "report_count": 1,
+    "latest_description": "No sound on the TV, fine on the phone.",
+    "status": "open",
+    "updated_at": "@-1700",
+    "etag": "1",
+    "version": {
+     "label": "1080p"
+    },
+    "files": [
+     {
+      "file_path": "/media/movies/Big Buck Bunny.mkv",
+      "library_name": "Movies",
+      "resolution": "1080p",
+      "video_codec": "h264",
+      "present": true
+     }
+    ],
+    "reports": [
+     {
+      "reporter_name": "robin",
+      "description": "No sound on the TV, fine on the phone.",
+      "position_ms": 312000,
+      "created_at": "@-1700"
+     }
+    ],
+    "activity": []
+   },
+   {
+    "id": "i3",
+    "target": {
+     "title": "Elephants Dream"
+    },
+    "category": "video",
+    "numbering": "",
+    "report_count": 1,
+    "latest_description": "Picture was stretched.",
+    "status": "resolved",
+    "updated_at": "@-30000",
+    "etag": "1",
+    "version": {
+     "label": "1080p"
+    },
+    "files": [
+     {
+      "file_path": "/media/movies/Elephants Dream.mkv",
+      "library_name": "Movies",
+      "resolution": "1080p",
+      "video_codec": "h264",
+      "present": true
+     }
+    ],
+    "reports": [
+     {
+      "reporter_name": "sam",
+      "description": "Picture was stretched.",
+      "position_ms": 312000,
+      "created_at": "@-30000"
+     }
+    ],
+    "activity": []
+   }
+  ],
+  "/admin/devices": [
+   {
+    "id": "d1",
+    "device_name": "Living room",
+    "device_platform": "android_tv",
+    "username": "sam",
+    "user_id": "2",
+    "client_version": "1.4.0",
+    "last_updated": "@-3"
+   },
+   {
+    "id": "d2",
+    "device_name": "Office laptop",
+    "device_platform": "web",
+    "username": "demo",
+    "user_id": "1",
+    "client_version": "1.4.0",
+    "last_updated": "@-1"
+   },
+   {
+    "id": "d3",
+    "device_name": "Phone",
+    "device_platform": "android",
+    "username": "sam",
+    "user_id": "2",
+    "client_version": "1.4.0",
+    "last_updated": "@-400"
+   },
+   {
+    "id": "d4",
+    "device_name": "Tablet",
+    "device_platform": "ios",
+    "username": "robin",
+    "user_id": "3",
+    "client_version": "1.4.0",
+    "last_updated": "@-55"
+   }
+  ],
+  "/admin/sessions": [
+   {
+    "session_id": "s1",
+    "username": "sam",
+    "profile_name": "sam",
+    "media_title": "Tears of Steel",
+    "series_title": "",
+    "client_name": "Silo for Android TV",
+    "client_label": "Silo for Android TV",
+    "client_version": "1.4.0",
+    "device_platform": "android_tv",
+    "client_ip": "192.0.2.11",
+    "stream_location": "local",
+    "play_method": "direct",
+    "effective_play_method": "direct",
+    "is_paused": false,
+    "has_playback_control": true,
+    "position_seconds": 310,
+    "file_duration": 734,
+    "started_at": "@-5",
+    "source_video_resolution": "1080p",
+    "source_video_codec": "h264",
+    "source_audio_codec": "aac",
+    "source_bitrate_kbps": 8200
+   },
+   {
+    "session_id": "s2",
+    "username": "robin",
+    "profile_name": "robin",
+    "media_title": "Pilot",
+    "series_title": "Pioneer One",
+    "client_name": "Silo for iOS",
+    "client_label": "Silo for iOS",
+    "client_version": "1.4.0",
+    "device_platform": "ios",
+    "client_ip": "192.0.2.12",
+    "stream_location": "remote",
+    "play_method": "transcode",
+    "effective_play_method": "transcode",
+    "is_paused": false,
+    "has_playback_control": true,
+    "position_seconds": 880,
+    "file_duration": 2040,
+    "started_at": "@-15",
+    "source_video_resolution": "1080p",
+    "source_video_codec": "h264",
+    "source_audio_codec": "aac",
+    "source_bitrate_kbps": 8200,
+    "season_number": 1,
+    "episode_number": 1,
+    "target_resolution": "720p",
+    "target_video_codec": "h264",
+    "target_audio_codec": "aac",
+    "target_bitrate_kbps": 3000,
+    "transcode_hw_accel": "qsv",
+    "adaptation_reasons": [
+     "bandwidth_limit"
+    ]
+   }
+  ],
+  "/admin/playback-history": [
+   {
+    "id": "h1",
+    "username": "sam",
+    "media_title": "Sintel",
+    "series_title": "",
+    "client_name": "Silo for Android TV",
+    "play_method": "direct",
+    "played_seconds": 888,
+    "ended_at": "@-150"
+   },
+   {
+    "id": "h2",
+    "username": "robin",
+    "media_title": "Cosmos Laundromat",
+    "series_title": "",
+    "client_name": "Silo for iOS",
+    "play_method": "remux",
+    "played_seconds": 731,
+    "ended_at": "@-700"
+   },
+   {
+    "id": "h3",
+    "username": "sam",
+    "media_title": "Earthfall",
+    "series_title": "Pioneer One",
+    "client_name": "Silo for Android TV",
+    "play_method": "direct",
+    "played_seconds": 2200,
+    "ended_at": "@-1500",
+    "season_number": 1,
+    "episode_number": 2
+   },
+   {
+    "id": "h4",
+    "username": "demo",
+    "media_title": "Big Buck Bunny",
+    "series_title": "",
+    "client_name": "Web",
+    "play_method": "transcode",
+    "played_seconds": 597,
+    "ended_at": "@-2900"
+   },
+   {
+    "id": "h5",
+    "username": "sam",
+    "media_title": "Agent 327: Operation Barbershop",
+    "series_title": "",
+    "client_name": "Silo for Android",
+    "play_method": "direct",
+    "played_seconds": 231,
+    "ended_at": "@-4400"
+   }
+  ],
+  "/libraries/unmatched-items": [
+   {
+    "id": "u1",
+    "content_id": "u1",
+    "title": "sprite fright 1080p",
+    "year": 0,
+    "library_id": "1",
+    "library_name": "Movies",
+    "content_type": "movie",
+    "ignored": false
+   },
+   {
+    "id": "u2",
+    "content_id": "u2",
+    "title": "Elephants_Dream_HD",
+    "year": 2006,
+    "library_id": "1",
+    "library_name": "Movies",
+    "content_type": "movie",
+    "ignored": false
+   },
+   {
+    "id": "u3",
+    "content_id": "u3",
+    "title": "Holiday 2019",
+    "year": 2019,
+    "library_id": "4",
+    "library_name": "Home videos",
+    "content_type": "movie",
+    "ignored": false
+   },
+   {
+    "id": "u4",
+    "content_id": "u4",
+    "title": "pioneer.one.s01e04",
+    "year": 0,
+    "library_id": "2",
+    "library_name": "Series",
+    "content_type": "series",
+    "ignored": false
+   }
+  ],
+  "/admin/backups": [
+   {
+    "id": "b0",
+    "status": "complete",
+    "created_at": "@-1200",
+    "kind": "scheduled",
+    "size_bytes": 48000000,
+    "silo_version": "demo",
+    "key_matches": true
+   },
+   {
+    "id": "b1",
+    "status": "complete",
+    "created_at": "@-2640",
+    "kind": "scheduled",
+    "size_bytes": 47700000,
+    "silo_version": "demo",
+    "key_matches": true
+   },
+   {
+    "id": "b2",
+    "status": "complete",
+    "created_at": "@-4080",
+    "kind": "scheduled",
+    "size_bytes": 47400000,
+    "silo_version": "demo",
+    "key_matches": true
+   },
+   {
+    "id": "b3",
+    "status": "complete",
+    "created_at": "@-5520",
+    "kind": "scheduled",
+    "size_bytes": 47100000,
+    "silo_version": "demo",
+    "key_matches": true
+   }
+  ]
+ },
+ "candidates": [
+  {
+   "title": "Sprite Fright",
+   "year": 2021,
+   "original_title": "Sprite Fright",
+   "sources": [
+    "Film facts"
+   ],
+   "overview": "A group of rowdy teenagers trek into an isolated forest and find peaceful mushroom creatures that turn out to be a force of nature.",
+   "provider_ids": {
+    "demo": "1"
+   }
+  },
+  {
+   "title": "Elephants Dream",
+   "year": 2006,
+   "original_title": "Elephants Dream",
+   "sources": [
+    "Film facts"
+   ],
+   "overview": "Two people explore a strange, mechanical world.",
+   "provider_ids": {
+    "demo": "2"
+   }
+  },
+  {
+   "title": "Pioneer One",
+   "year": 2010,
+   "original_title": "Pioneer One",
+   "sources": [
+    "Series index"
+   ],
+   "overview": "An object from space spreads radiation over North America.",
+   "provider_ids": {
+    "demo": "3"
+   }
+  }
+ ]
+}

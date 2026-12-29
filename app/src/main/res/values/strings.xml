@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Foreman</string>
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_navigateBack">Navigate back</string>
+    <string name="common_retry">Retry</string>
+    <string name="player_menu_decrease">Decrease %1$s</string>
+    <string name="player_menu_increase">Increase %1$s</string>
+    <string name="settings_playback_customBadge">Unsaved</string>
+    <string name="settings_search_clear">Clear search</string>
+    <string name="settings_search_placeholder">Search</string>
+    <string name="settings_subtitles_percent">%1$d%%</string>
+    <string name="status_errorGeneric">Something went wrong</string>
+    <string name="shell_errorView_icon">Error</string>
+</resources>
