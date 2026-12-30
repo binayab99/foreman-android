@@ -2,6 +2,8 @@
 
 An Android app for administering a [Silo](https://github.com/Silo-Server) media server. It is independent: not made or endorsed by the Silo project.
 
+**[Get it on Google Play](https://play.google.com/store/apps/details?id=lan.home.foreman)**
+
 It is drawn in Material 3 Expressive with the colours and settings components of the official Silo Android app, and talks to the server's `/api/v2`.
 
 - **Now**: server health and restart, live sessions, playback history
