@@ -11,6 +11,9 @@ const val DEMO_SERVER = "demo://simulated-server"
 
 fun demoSession() = Session(DEMO_SERVER, "demo", "", "demo")
 
+/** The demo can also be opened by signing in as demo with the password demo, at the address demo or none. */
+fun opensDemo(server: String, user: String, password: String) = server.trim().lowercase() in listOf("", "demo") && user.trim().lowercase() == "demo" && password == "demo"
+
 /**
  * A pretend Silo server. It answers what this app asks like the real one, from made-up data in demo.json, and keeps
  * changes in memory until the app is closed. It never uses the network.

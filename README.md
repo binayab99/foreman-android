@@ -15,7 +15,7 @@ Give it a private and a public address under **Connection** and it uses whicheve
 
 Add as many servers as you like. Tap the server's name at the top of the overview to switch; **Servers** renames and removes them, and sets which one the app opens with.
 
-Tap **Try the demo** on the first screen to look around without a server. It opens a server simulated inside the app, with made-up data and no network use.
+Tap **Try the demo** on the first screen, or sign in as `demo` with the password `demo`, to look around without a server. It opens a server simulated inside the app, with made-up data and no network use.
 
 Sign in with an administrator account or an API key. The sign-in is stored encrypted with a key from Android's keystore.
 

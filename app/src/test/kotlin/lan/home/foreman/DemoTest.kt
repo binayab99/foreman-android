@@ -64,6 +64,11 @@ class DemoTest {
         time = time.plusSeconds(20); assertEquals("idle", get("/admin/tasks").list().first().s("state")); assertEquals(2, get("/admin/tasks/scan/history").list().size); assertEquals("completed", get("/admin/jobs").list().first().s("state"))
     }
 
+    @Test fun signingIn() {
+        assertTrue(opensDemo("demo", "demo", "demo")); assertTrue(opensDemo("", "Demo ", "demo"))
+        assertFalse(opensDemo("https://silo.example.org", "demo", "demo")); assertFalse(opensDemo("demo", "demo", "")); assertFalse(opensDemo("demo", "admin", "demo"))
+    }
+
     /** What a page holds stays as it was read. */
     @Test fun copies() { val a = get("/libraries").list().first(); send("PATCH", "/libraries/1", "name" to "X"); assertEquals("Movies", a.s("name")) }
 }

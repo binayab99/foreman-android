@@ -48,8 +48,10 @@ private fun SignInForm(app: App, last: Saved?) {
     var error by remember { mutableStateOf(if (app.adding) null else app.notice) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val demo = { app.signIn(demoSession(), DEMO_SERVER, "demo", "Demo server") }
+    val asDemo = mode == 0 && opensDemo(server, user, secret)
     val go: () -> Unit = {
-        if (!busy) {
+        if (asDemo) demo() else if (!busy) {
             busy = true; error = null
             scope.launch {
                 try { val (session, identity) = connect(server, app.servers, mode == 1, user.trim(), secret); app.signIn(session, session.server, identity, label) }
@@ -70,6 +72,7 @@ private fun SignInForm(app: App, last: Saved?) {
                 Image(painterResource(R.drawable.ic_fg), null, Modifier.size(132.dp))
                 Text(if (app.adding) "Add a server" else "Foreman", style = SettingsTextStyles.largeTitle, color = AuthColors.OnSurface)
                 Text("Admin for Silo servers. Sign in with an administrator account.", style = SettingsTextStyles.rowDescription, color = AuthColors.OnSurfaceVariant, textAlign = TextAlign.Center)
+                if (app.servers.none { it.addresses.has(DEMO_SERVER) && it.session != null }) FilledTonalButton(demo, ButtonDefaults.shapes(), Modifier.fillMaxWidth(), enabled = !busy) { Text("Try the demo") }
                 Spacer(Modifier.height(4.dp))
                 SettingsChoices(listOf("Password", "API key"), mode, !busy) { mode = it; secret = ""; error = null }
                 SiloTextField(server, { server = it }, "Server address", keyboardType = KeyboardType.Uri)
@@ -77,9 +80,8 @@ private fun SignInForm(app: App, last: Saved?) {
                 if (mode == 0) SiloTextField(user, { user = it }, "Username or email", keyboardType = KeyboardType.Email)
                 SiloTextField(secret, { secret = it }, if (mode == 0) "Password" else "API key", isSecure = true, imeAction = ImeAction.Go, onImeAction = go)
                 error?.let { AuthErrorBanner(it) }
-                SiloButton("Sign in", go, Modifier.fillMaxWidth(), isLoading = busy, enabled = server.isNotBlank() && secret.isNotEmpty() && (mode == 1 || user.isNotBlank()))
+                SiloButton("Sign in", go, Modifier.fillMaxWidth(), isLoading = busy, enabled = asDemo || server.isNotBlank() && secret.isNotEmpty() && (mode == 1 || user.isNotBlank()))
                 if (app.adding) TextButton(cancel, ButtonDefaults.shapes(), enabled = !busy) { Text("Cancel") }
-                if (app.servers.none { it.addresses.has(DEMO_SERVER) && it.session != null }) TextButton({ app.signIn(demoSession(), DEMO_SERVER, "demo", "Demo server") }, ButtonDefaults.shapes(), enabled = !busy) { Text("Try the demo") }
                 val known = runCatching { app.servers.known(cleanServer(server), "") }.getOrNull()
                 if (known?.addresses?.both == true) Text("If this address does not answer, the other one of ${known.name} is used.", style = SettingsTextStyles.rowDescription, color = AuthColors.OnSurfaceVariant, textAlign = TextAlign.Center)
                 if (runCatching { cleanServer(server) }.getOrDefault("").startsWith("http://"))
