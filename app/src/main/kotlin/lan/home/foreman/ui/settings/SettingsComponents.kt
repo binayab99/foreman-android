@@ -39,7 +39,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
+import lan.home.foreman.ui.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
@@ -59,7 +59,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -73,7 +72,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import lan.home.foreman.R as CommonR
 import lan.home.foreman.ui.components.LabelValueLine
 import lan.home.foreman.ui.components.SiloDropdownMenu
 import lan.home.foreman.ui.components.SiloMenuItem
@@ -178,7 +176,7 @@ internal fun SettingsIconTile(
 @Composable
 fun SettingsCustomBadge(modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(CommonR.string.settings_playback_customBadge),
+        text = "Unsaved",
         style = SettingsTextStyles.badge,
         color = TheatreGlassColors.SecondaryText,
         modifier = modifier
@@ -565,7 +563,7 @@ fun SettingsSearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = stringResource(CommonR.string.settings_search_placeholder),
+    placeholder: String = "Search",
 ) {
     Row(
         modifier = modifier
@@ -609,7 +607,7 @@ fun SettingsSearchField(
             IconButton(onClick = { onQueryChange("") }) {
                 Icon(
                     imageVector = Icons.Filled.Cancel,
-                    contentDescription = stringResource(CommonR.string.settings_search_clear),
+                    contentDescription = lan.home.foreman.tr("Clear search"),
                     tint = TheatreGlassColors.SecondaryText,
                     modifier = Modifier.size(22.dp),
                 )
@@ -638,7 +636,7 @@ internal fun SettingsChoices(
         val available = (maxWidth - gap * (options.size - 1)) / options.size - side * 2
         val density = LocalDensity.current
         val stacked = available < 32.dp || options.any { text ->
-            measurer.measure(text, style, softWrap = false).size.width > with(density) { available.roundToPx() }
+            measurer.measure(lan.home.foreman.tr(text), style, softWrap = false).size.width > with(density) { available.roundToPx() }
         }
         val round = 24.dp; val small = 8.dp
         @Composable

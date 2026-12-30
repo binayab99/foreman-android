@@ -147,9 +147,8 @@ fun Meter(label: String, part: Float, value: String, detail: String? = null) {
 
 /** The parts of the web interface this app has no page for, honestly listed. */
 val webAreas = listOf(
-    "Insights" to "/admin/insights", "Collections" to "/admin/collections", "Home rows" to "/admin/sections", "Autoscan sources" to "/admin/autoscan", "Discover page" to "/admin/requests/discover",
-    "Request servers and routing" to "/admin/settings/requests", "Issue trackers" to "/admin/settings/issues", "Subtitle files" to "/admin/subtitles", "Skip markers" to "/admin/marker-history", "Recommendations" to "/admin/recommendations",
-    "Access groups" to "/admin/access-groups", "History import" to "/admin/history-import", "Access policy" to "/admin/policy", "Prepared downloads" to "/admin/downloads", "Live TV" to "/admin/live/channels",
+    "Discover page" to "/admin/requests/discover", "Request servers and routing" to "/admin/settings/requests", "Issue trackers" to "/admin/settings/issues", "Skip markers" to "/admin/marker-history", "Recommendations" to "/admin/recommendations",
+    "History import" to "/admin/history-import", "Access policy" to "/admin/policy", "Downloads on devices" to "/admin/downloads", "Live TV" to "/admin/live/channels",
     "Restore a backup" to "/admin/backups", "Diagnostic reports" to "/admin/diagnostics", "Maintenance" to "/admin/maintenance",
 )
 
@@ -186,7 +185,7 @@ fun AboutPage() = Page("About") {
             SettingsProse("An independent app for administering Silo servers. It is not made or endorsed by the Silo project. Silo is a trademark of Silo Media L.L.C.")
             link("Source code", REPO)
             link("Privacy policy", "$PAGES/privacy.html")
-            SettingsProse("The colours and the settings components come from the official Silo Android app (github.com/Silo-Server/silo-android), and the names and explanations of the settings from the Silo web interface. Both are free software under the GNU Affero General Public License, version 3, and so is this app.", title = "Credits and licence")
+            SettingsProse("The colours and the settings components come from the official Silo Android app (github.com/Silo-Server/silo-android), and the names, explanations and many translations of the settings from the Silo web interface. Both are free software under the GNU Affero General Public License, version 3, and so is this app.", title = "Credits and licence")
         }
     }
 }

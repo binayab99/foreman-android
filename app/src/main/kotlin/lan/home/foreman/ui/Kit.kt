@@ -26,7 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Text
+import lan.home.foreman.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -37,7 +37,13 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.VerticalDivider
+import lan.home.foreman.Entry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -192,7 +198,7 @@ fun Page(
     var pulled by remember { mutableStateOf(false) }
     val bar = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        topBar = { SiloTopBar(title, bar, if (app.stack.size > 1) ({ app.back() }) else null, actions, hero) },
+        topBar = { SiloTopBar(title, bar, if (app.stack.indexOf(LocalEntry.current) > if (app.wide) 1 else 0) ({ app.back() }) else null, actions, hero) },
         bottomBar = bottom,
         containerColor = Color.Transparent,
         modifier = Modifier.imePadding(),
@@ -274,7 +280,7 @@ fun Field(
 /** The one dialog of the app: a question when it has no inputs, a form when it has. It stays open until the server agrees. */
 @Composable
 private fun FormDialog(app: App, f: Form) {
-    val values = remember(f) { mutableStateMapOf<String, String>().apply { f.inputs.forEach { put(it.key, it.value) } } }
+    val values = f.values
     var error by remember(f) { mutableStateOf<String?>(null) }
     var busy by remember(f) { mutableStateOf(false) }
     val close = { if (!busy && app.form === f) app.form = null }
@@ -315,28 +321,37 @@ private fun FormDialog(app: App, f: Form) {
 }
 
 @Composable
+private fun Pane(saved: SaveableStateHolder, e: Entry) = saved.SaveableStateProvider(e.id) { CompositionLocalProvider(LocalEntry provides e) { Screen(e) } }
+
+/** A page slides in from the side it is on. The one before is gone at once: it must not run on without its place in the stack. */
+@Composable
+private fun Sliding(app: App, saved: SaveableStateHolder, top: Entry) {
+    val before = remember { intArrayOf(0) }
+    val (from, enter) = remember(top.id) {
+        val was = before[0]; before[0] = app.stack.size; val turn = app.turn; app.turn = null
+        (turn ?: if (app.stack.size >= was) 1 else -1) to Animatable(if (was == 0 || turn == 0) 1f else 0f)
+    }
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    LaunchedEffect(enter) { enter.animateTo(1f, spec) }
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = enter.value.coerceIn(0f, 1f); translationX = (1 - enter.value) * from * 56.dp.toPx() }) { Pane(saved, top) }
+}
+
+@Composable
 fun Root(app: App) {
     CompositionLocalProvider(LocalApp provides app, androidx.compose.material3.LocalContentColor provides SiloOnSurface) {
-        Box(Modifier.fillMaxSize().canvas()) {
-            val top = app.stack.lastOrNull()
+        BoxWithConstraints(Modifier.fillMaxSize().canvas()) {
+            val wide = maxWidth >= 840.dp && maxHeight >= 480.dp
+            SideEffect { app.wide = wide }
             val saved = rememberSaveableStateHolder()
-            if (app.api == null || top == null || app.adding) {
+            if (app.api == null || app.stack.isEmpty() || app.adding) {
                 SignIn(app)
             } else {
                 BackHandler(app.stack.size > 1) { app.back() }
-                // A page slides in from the side it is on. The one before is gone at once: it must not run on without its place in the stack.
-                val before = remember { intArrayOf(0) }
-                val (from, enter) = remember(top.id) {
-                    val was = before[0]; before[0] = app.stack.size
-                    (if (app.stack.size >= was) 1 else -1) to Animatable(if (was == 0) 1f else 0f)
-                }
-                val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-                LaunchedEffect(enter) { enter.animateTo(1f, spec) }
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = enter.value.coerceIn(0f, 1f); translationX = (1 - enter.value) * from * 56.dp.toPx() }) {
-                    saved.SaveableStateProvider(top.id) {
-                        CompositionLocalProvider(LocalEntry provides top) { Screen(top) }
-                    }
-                }
+                if (wide) Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.width(400.dp).fillMaxHeight()) { Pane(saved, app.stack[0]) }
+                    VerticalDivider(color = TheatreGlassColors.GlassPressed)
+                    Box(Modifier.weight(1f).fillMaxHeight()) { Sliding(app, saved, if (app.stack.size > 1) app.stack.last() else app.side) }
+                } else Sliding(app, saved, app.stack.last())
             }
             app.burst?.let { SupportConfetti(it) { app.burst = null } }
             if (app.working > 0) LinearWavyProgressIndicator(Modifier.fillMaxWidth().statusBarsPadding().align(Alignment.TopCenter), color = SiloAccent.Blue, trackColor = Color.Transparent)

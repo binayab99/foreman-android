@@ -46,7 +46,7 @@ fun LivePage() {
         if (all.isEmpty()) empty("Nobody is watching", "Sessions appear here as soon as something plays.", Icons.Outlined.PlayCircle)
         items(all, key = { it.s("session_id") }) { s ->
             SettingsSectionCard { Column {
-                SettingsNavigationRow(title(s), description = dots(s.s("username"), s.s("profile_name").takeIf { it != s.s("username") }, s.s("client_label").ifEmpty { s.s("client_name") }),
+                SettingsNavigationRow(asIs(title(s)), description = dots(s.s("username"), s.s("profile_name").takeIf { it != s.s("username") }, s.s("client_label").ifEmpty { s.s("client_name") }),
                     value = if (s.b("is_paused")) "Paused" else method(s), onClick = { app.go("session", s.s("session_id")) })
                 val whole = s.i("file_duration")
                 if (whole > 0) Bar((s.d("position_seconds") / whole).toFloat(), if (s.b("is_paused")) SiloAccent.Amber else SiloAccent.Blue, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), running = !s.b("is_paused"))
@@ -65,7 +65,7 @@ fun SessionPage(id: String) {
         if (s.length() == 0) { empty("This session has ended", null, Icons.Outlined.PlayCircle); return@Page }
         item(key = "what") {
             SettingsSection(null) {
-                SettingsRow(title(s), description = dots(s.s("username"), s.s("profile_name").takeIf { it != s.s("username") }))
+                SettingsRow(asIs(title(s)), description = dots(s.s("username"), s.s("profile_name").takeIf { it != s.s("username") }))
                 SettingsRow("Position", value = clock(s.d("position_seconds").toLong()) + if (s.i("file_duration") > 0) " of " + clock(s.i("file_duration")) else "")
                 SettingsRow("Started", value = ago(s.s("started_at")))
             }
@@ -117,7 +117,7 @@ fun HistoryPage() {
             SettingsSectionCard {
                 p.items.forEach { h ->
                     val seen = if (h.isNull("played_seconds")) null else clock(h.d("played_seconds").toLong())
-                    SettingsRow(title(h), description = dots(h.s("username").ifEmpty { h.s("profile_name") }, h.s("client_name"), method(h), seen?.let { "$it watched" }), value = ago(h.s("ended_at")))
+                    SettingsRow(asIs(title(h)), description = dots(h.s("username").ifEmpty { h.s("profile_name") }, h.s("client_name"), method(h), seen?.let { "$it watched" }), value = ago(h.s("ended_at")))
                 }
             }
         }

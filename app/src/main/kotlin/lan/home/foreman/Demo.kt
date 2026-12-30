@@ -70,7 +70,7 @@ class Demo(text: String, private val now: () -> Instant = Instant::now) {
         val path = address.substringBefore('?')
         val query = address.substringAfter('?', "").split('&').filter { '=' in it }.associate { it.substringBefore('=') to URLDecoder.decode(it.substringAfter('='), "UTF-8") }
         // A copy, as over a network: what a page holds must not change under it.
-        return Reply(200, JSONObject((special(method, path, query, body) ?: plain(method, path, query, body)).toString()), "1")
+        return Reply(200, JSONObject((special(method, path, query, body) ?: more(method, path, query, body) ?: plain(method, path, query, body)).toString()), "1")
     }
 
     private fun special(m: String, path: String, q: Map<String, String>, body: JSONObject): JSONObject? {
@@ -188,6 +188,108 @@ class Demo(text: String, private val now: () -> Instant = Instant::now) {
         return null
     }
 
+    /** Insights, downloads, subtitles, collections, home rows, Autoscan and access groups. */
+    private fun more(m: String, path: String, q: Map<String, String>, body: JSONObject): JSONObject? {
+        val p = path.trim('/').split('/').map { URLDecoder.decode(it, "UTF-8") }; val done = JSONObject(); val last = p.last()
+        fun order(all: List<JSONObject>, sort: String): JSONObject {
+            if (m == "PUT") body.strings("ordered_ids").forEachIndexed { n, id -> all.firstOrNull { it.s("id") == id }?.put(sort, n) }
+            return obj("ordered_ids" to all.sortedBy { it.i(sort) }.map { it.s("id") }, "has_more" to false)
+        }
+        when {
+            path.startsWith("/admin/insights/") -> return insights(last, mapOf("7d" to 7, "30d" to 30, "90d" to 90, "1y" to 365)[q["range"]] ?: 365)
+            path.startsWith("/admin/backups/") && last == "download-links" -> return obj("items" to listOf(obj("name" to "backup.tar", "size_bytes" to 40, "url" to "/demo/backup.tar", "expires_at" to at(10))))
+            path.startsWith("/admin/downloads/preparations/") -> {
+                val ids = body.strings("ids"); val some = rows("/admin/downloads/preparations").objects().filter { it.s("id") in ids }
+                when (last) { "pause" -> some.forEach { it.put("state", "paused").remove("progress") }; "resume" -> some.forEach { it.put("state", "queued") }; "cancel" -> drop("/admin/downloads/preparations") { it.s("id") in ids } }
+                return obj("results" to ids.map { obj("id" to it, "outcome" to "applied") })
+            }
+            path == "/admin/downloads/storage" -> return data.o("download_storage")
+            path == "/admin/downloads/storage/files/delete" -> { val ids = body.strings("ids"); drop("/admin/downloads/storage/files") { it.s("id") in ids }; return obj("results" to ids.map { obj("id" to it, "outcome" to "deleted") }) }
+            path.startsWith("/admin/downloads/storage/locations/") -> {
+                val x = data.o("download_storage").list("locations")[0]
+                if (p[p.size - 2] == "untracked") { val n = x.i("untracked_bytes"); merge(x, obj("untracked_files" to 0, "untracked_bytes" to 0)); return obj("bytes" to n) }
+                val old = rows("/admin/downloads/storage/files").objects().filter { it.s("state") == "expired" }; drop("/admin/downloads/storage/files") { it in old }
+                return obj("freed_bytes" to old.sumOf { it.i("bytes") })
+            }
+            path == "/admin/subtitles" -> return plain(m, path, q, body).also { it.put("provider_downloads", rows(path).objects().count { x -> x.s("provider") != "upload" }).put("uploads", rows(path).objects().count { x -> x.s("provider") == "upload" }) }
+            path == "/admin/subtitle-jobs/history" -> return data.o("subtitle_history")
+            path.startsWith("/admin/subtitle-jobs/") -> { drop("/admin/subtitle-jobs") { it.s("id") == p[2] }; return done }
+            path == "/admin/subtitle-providers" -> return obj("providers" to data.list("subtitle_providers"))
+            path.startsWith("/admin/subtitle-providers/") -> {
+                val x = data.list("subtitle_providers").first { it.s("provider_name") == p[2] }
+                if (last == "test") return obj("success" to true)
+                if (m == "PUT") { x.put("enabled", body.b("enabled")); if (body.b("clear_credentials")) merge(x, obj("has_api_key" to false, "has_credentials" to false)) else if (body.s("api_key").isNotEmpty()) x.put("has_api_key", true) }
+                return x
+            }
+            path == "/admin/autoscan/status" -> return merge(obj("accepted_scans" to 0, "active_scans" to 0, "running_scans" to 0, "latest_event_at" to rows("/admin/autoscan/events").getJSONObject(0).s("completed_at")), data.o("autoscan"))
+            path == "/admin/autoscan/settings" -> return if (m == "PUT") merge(data.o("autoscan"), body) else data.o("autoscan")
+            path == "/admin/autoscan/trigger" -> { rows("/admin/autoscan/sources").objects().filter { it.b("enabled") }.forEach { it.put("last_run_at", at()) }; return done }
+            path == "/admin/autoscan/connections/test" -> return obj("ok" to true, "version" to "demo")
+            path.startsWith("/admin/autoscan/sources/") && p.size > 4 -> {
+                val x = row("/admin/autoscan/sources", p[3])
+                if (p[4] == "rewrite-suggestions") return obj("proposed" to listOf(obj("from" to "/downloads/tv", "to" to "/media/series", "match_depth" to 1)))
+                return merge(x, obj("webhook_configured" to true, "webhook_url" to "/hooks/autoscan/demo${ids++}"))
+            }
+            path == "/admin/access-groups" && m == "GET" -> { rows(path).objects().forEach { g -> g.put("member_count", rows("/admin/users").objects().count { it.s("access_group_id") == g.s("id") }) }; return null }
+            path.startsWith("/admin/access-groups/") && m == "PUT" && body.b("is_default") -> { rows("/admin/access-groups").objects().forEach { it.put("is_default", false) }; return null }
+            path.startsWith("/admin/access-groups/") && m == "DELETE" -> { val base = rows("/admin/access-groups").objects().first { it.b("is_default") }.s("id"); rows("/admin/users").objects().filter { it.s("access_group_id") == last }.forEach { it.put("access_group_id", base) }; return null }
+            path == "/admin/collections" && m == "GET" -> return plain(m, path, q, body).put("groups", JSONArray())
+            path == "/admin/collections" || path.startsWith("/admin/collections/import/") -> return add("/admin/collections", merge(obj("id" to "k${ids++}", "collection_type" to last.replace('-', '_'), "visibility" to "visible", "sort_order" to ids, "item_count" to 0), body), false).also { if (m == "POST" && last != "collections") it.put("last_sync_at", at()).put("last_sync_status", "completed") }
+            path == "/admin/collections/templates" -> return obj("categories" to data.list("templates"))
+            path == "/admin/collections/order" -> return order(rows("/admin/collections").objects().filter { it.s("library_id") == (q["library_id"] ?: body.s("library_id")) }, "sort_order")
+            path.startsWith("/admin/collections/") && p.size > 3 -> {
+                val c = row("/admin/collections", p[2]); val all = data.o("collection_items"); fun items() = all.list(c.s("id"))
+                if (p[3] == "sync") { merge(c, obj("last_sync_at" to at(), "last_sync_status" to "completed")); return obj("items_added" to 0, "items_removed" to 0) }
+                if (last == "order") { if (m == "PUT") all.put(c.s("id"), JSONArray(body.strings("ordered_ids").mapNotNull { id -> items().firstOrNull { it.s("media_item_id") == id } })); return obj("ordered_ids" to items().map { it.s("media_item_id") }, "has_more" to false) }
+                if (m == "DELETE") all.put(c.s("id"), JSONArray(items().filter { it.s("media_item_id") != last }))
+                if (m == "PATCH") body.list("add").map { it.s("content_id") }.filter { id -> items().none { it.s("media_item_id") == id } }.forEach { id -> all.put(c.s("id"), JSONArray(items() + obj("media_item_id" to id, "title" to row("/admin/metadata/items", id).s("title")))) }
+                if (m != "GET") c.put("item_count", items().size)
+                return page(items())
+            }
+            path == "/admin/sections/order" -> return order(rows("/admin/sections").objects().filter { it.s("scope") == (q["scope"] ?: "home") && (q["library_id"] == null || it.s("library_id") == q["library_id"]) }, "position")
+            path == "/admin/sections" && m == "POST" -> return add(path, merge(obj("id" to "h${ids++}", "position" to ids, "featured" to false, "web_only" to false), body), false)
+            path == "/sections/recipes" -> return obj("categories" to data.list("recipes"))
+        }
+        return null
+    }
+
+    /** Made-up numbers that look the same each time: more on weekends and in the evening. */
+    private fun insights(what: String, days: Int): JSONObject {
+        val today = now().atZone(java.time.ZoneOffset.UTC).toLocalDate(); val unit = if (days > 90) "month" else if (days > 30) "week" else "day"; val step = when (unit) { "month" -> 30; "week" -> 7; else -> 1 }
+        val dates = (0 until days step step).map { today.minusDays(it.toLong()) }.reversed()
+        val plays = dates.map { d -> (if (unit == "day") 5 + (if (d.dayOfWeek.value > 5) 6 else 0) else 6 * step) + (d.toEpochDay() * 7 % 5).toInt() }; val all = plays.sum()
+        fun title(id: String, name: String, year: Int, n: Int) = obj("content_id" to id, "title" to name, "year" to year, "plays" to n * days / 30 + 1, "viewers" to 1 + n % 4, "watch_seconds" to (n * days / 30 + 1) * 3600, "completed_plays" to n * days / 60)
+        fun top(vararg v: Pair<String, Int>, key: String = "key", count: String = "sessions") = v.map { obj(key to it.first, count to maxOf(1, it.second * days / 30)) }
+        return when (what) {
+            "activity" -> obj("bucket_unit" to unit, "buckets" to dates.zip(plays) { d, n -> obj("label_date" to d.toString(), "plays" to n, "transcode" to n / 5, "remux" to n / 4, "direct" to n - n / 5 - n / 4) },
+                "heatmap" to (0..6).flatMap { d -> (0..23).map { h -> obj("day_of_week" to d, "hour" to h, "plays" to (if (h in 18..23) (h - 16) % 6 + 2 else if (h in 7..17 && (d == 0 || d == 6)) h % 3 + 1 else if (h in 7..9) 1 else 0)) } },
+                "summary" to obj("plays" to all, "watch_seconds" to all * 3100, "unique_accounts" to 4, "peak_concurrent_streams" to 3, "peak_concurrent_at" to at(-1700), "completion_rate" to 0.71, "direct_plays" to plays.sumOf { it - it / 5 - it / 4 }, "remux_plays" to plays.sumOf { it / 4 }, "transcode_plays" to plays.sumOf { it / 5 }))
+            "titles" -> obj("movies" to listOf(title("m1", "Big Buck Bunny", 2008, 21), title("m2", "Sintel", 2010, 16), title("m3", "Tears of Steel", 2012, 12), title("m7", "Sprite Fright", 2021, 7)), "shows" to listOf(title("t1", "Pioneer One", 2010, 34), title("t2", "Open Shorts", 2016, 19)),
+                "libraries" to listOf(obj("name" to "Series", "plays" to 53 * days / 30 + 1, "viewers" to 4, "watch_seconds" to 95_000L * days / 30), obj("name" to "Movies", "plays" to 56 * days / 30 + 1, "viewers" to 4, "watch_seconds" to 190_000L * days / 30)), "least_finished" to listOf(obj("title" to "Elephants Dream", "year" to 2006, "plays" to 5, "completed_plays" to 1)))
+            "people" -> obj("accounts" to listOf("sam" to 46, "kim" to 31, "demo" to 22, "alex" to 9).map { (n, v) -> obj("username" to n, "plays" to v * days / 30 + 1, "watch_seconds" to (v * days / 30 + 1) * 3000, "direct_rate" to 0.9 - v / 200.0, "completion_rate" to 0.7, "last_seen_at" to at(-v * 9L), "top_client" to if (v > 40) "Silo for TV" else "Silo for Android") })
+            "library" -> obj("summary" to obj("titles" to 1284, "played_titles" to minOf(900, 70 + days * 2), "never_started" to 512, "added_titles" to days / 2 + 3, "added_played" to days / 4 + 1, "median_days_to_first_play" to 2.5),
+                "libraries" to listOf(obj("name" to "Movies", "titles" to 640, "played_titles" to minOf(400, 40 + days)), obj("name" to "Series", "titles" to 210, "played_titles" to minOf(150, 20 + days))),
+                "genres" to top("Animation" to 40, "Science fiction" to 28, "Comedy" to 22, "Drama" to 15, "Documentary" to 8, count = "plays"), "decades" to top("2020s" to 35, "2010s" to 52, "2000s" to 26, count = "plays"),
+                "recently_added_unplayed" to listOf(obj("title" to "Charge", "year" to 2022, "library_name" to "Movies", "added_at" to at(-3000)), obj("title" to "Spring", "year" to 2019, "library_name" to "Movies", "added_at" to at(-9000))))
+            "devices" -> obj("summary" to obj("total_sessions" to all, "direct_sessions" to all * 6 / 10, "remux_sessions" to all * 2 / 10, "transcode_sessions" to all - all * 6 / 10 - all * 2 / 10, "hw_transcode_sessions" to all / 6),
+                "matrix" to listOf(Triple("Silo for TV", "android_tv", 0.82), Triple("Silo for Android", "android", 0.74), Triple("Silo web", "web", 0.41)).mapIndexed { n, (c, f, r) -> obj("client_name" to c, "device_platform" to f, "direct_rate" to r, "total_sessions" to all / (n + 2) + 1) },
+                "adaptation_reasons" to top("video_codec_unsupported" to 14, "bandwidth_limit" to 9, "audio_codec_unsupported" to 7, "quality_selected" to 4, key = "reason"), "delivered_resolutions" to top("1080p" to 70, "2160p" to 25, "720p" to 18))
+            "bandwidth" -> (today.toEpochDay() - days + 1..today.toEpochDay()).map { d -> java.time.LocalDate.ofEpochDay(d) }.map { d -> val n = 5 + (if (d.dayOfWeek.value > 5) 6 else 0) + d.toEpochDay() * 7 % 5; obj("date" to d.toString(), "egress_bytes" to n * 2_400_000_000, "peak_egress_kbps" to 14_000 + n * 2_300) }.let { pts ->
+                val sum = pts.sumOf { it.i("egress_bytes") }
+                obj("points" to pts, "has_remote_nodes" to true, "sources" to listOf(obj("name" to "This server", "egress_bytes" to sum * 7 / 10), obj("name" to "attic", "egress_bytes" to sum * 3 / 10)),
+                    "summary" to obj("total_egress_bytes" to sum, "avg_daily_bytes" to sum / days, "peak_egress_kbps" to pts.maxOf { it.i("peak_egress_kbps") }, "peak_egress_at" to at(-2900), "download_egress_bytes" to sum / 12, "local_sessions" to all * 7 / 10, "remote_sessions" to all * 3 / 10))
+            }
+            "problems" -> obj("totals" to obj("failed_starts" to 2, "ended_before_picture" to 1, "heavy_buffering" to 3, "refused_starts" to obj("fault" to 0, "not_supported" to 1, "policy" to 1)),
+                "groups" to listOf(obj("key" to "Silo web", "sessions" to 24, "failed_starts" to 2, "heavy_buffering" to 2), obj("key" to "Silo for Android", "sessions" to 40, "heavy_buffering" to 1, "ended_before_picture" to 1)),
+                "problems" to listOf(obj("kind" to "heavy_buffering", "title" to "Tears of Steel", "user_name" to "kim", "client_name" to "Silo web", "device_model" to "Firefox", "ended_at" to at(-800), "stall_count" to 6, "stall_total_ms" to 41_000), obj("kind" to "failed_start", "series_title" to "Pioneer One", "season_number" to 1, "episode_number" to 3, "user_name" to "sam", "client_name" to "Silo web", "device_model" to "Chrome", "ended_at" to at(-3100))),
+                "refusals" to listOf(obj("kind" to "policy", "reason" to "policy", "title" to "Sintel", "user_name" to "alex", "client_name" to "Silo for Android", "count" to 2, "last_at" to at(-5000))))
+            "ai" -> obj("summary" to obj("requests" to 9 * days, "input_tokens" to 21_000L * days, "output_tokens" to 7_500L * days, "audio_seconds" to 600L * days),
+                "points" to (days - 1 downTo 0).map { val d = today.minusDays(it.toLong()); val n = 1 + (d.toEpochDay() % 4); obj("date" to d.toString(), "input_tokens" to 9_000 * n, "output_tokens" to 3_200 * n) },
+                "features" to listOf(obj("feature" to "subtitle_translation", "total_tokens" to 19_000L * days, "requests" to 5 * days), obj("feature" to "metadata_translation", "total_tokens" to 9_500L * days, "requests" to 4 * days)), "models" to listOf(obj("model" to "demo-model", "provider_name" to "Demo provider", "total_tokens" to 28_500L * days)))
+            else -> gone()
+        }
+    }
+
     private fun cancel(j: JSONObject) { merge(j, obj("state" to "cancelled", "terminal" to true, "cancelable" to false, "finished_at" to at())) }
     private fun talk(i: JSONObject, line: JSONObject) { i.put("activity", JSONArray(i.list("activity") + line.put("created_at", at()))); i.put("updated_at", at()) }
 
@@ -208,6 +310,9 @@ class Demo(text: String, private val now: () -> Instant = Instant::now) {
             val words = (q["q"] ?: q["search"]).orEmpty().lowercase()
             return page(rows(path).objects().filter { o ->
                 (words.isEmpty() || words in o.toString().lowercase()) &&
+                    (path != "/admin/downloads/storage/files" || q["state"] == null || o.s("state") == q["state"]) &&
+                    (q["library_id"] == null || !path.startsWith("/admin/") || q["library_id"] == o.s("library_id") || q["library_id"] in o.strings("library_ids")) &&
+                    (path != "/admin/sections" || q["scope"] == null || q["scope"] == o.s("scope")) &&
                     listOf("level", "method", "view", "status").all { k -> q[k] == null || o.s(k) == q[k] } &&
                     (path != "/libraries/unmatched-items" || o.b("ignored") == (q["ignored"] == "true"))
             })

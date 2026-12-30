@@ -32,9 +32,12 @@ class Form(
     /** Shows something that cannot be shown again, so only its buttons close it. */
     val keep: Boolean = false,
     val submit: suspend (Map<String, String>) -> Unit,
-)
+) {
+    /** What is typed. Kept here so that it outlives the lock screen. */
+    val values = androidx.compose.runtime.mutableStateMapOf<String, String>().apply { inputs.forEach { put(it.key, it.value) } }
+}
 
-class App(val scope: CoroutineScope, private val store: ServerStore) {
+class App(val scope: CoroutineScope, private val store: ServerStore, val prefs: Prefs) {
     var api by mutableStateOf<Api?>(null); private set
     var notice by mutableStateOf<String?>(null)
     val stack = mutableStateListOf<Entry>()
@@ -54,6 +57,28 @@ class App(val scope: CoroutineScope, private val store: ServerStore) {
     /** One per server for as long as the app runs: a second one would renew the same sign-in twice, which ends it. */
     private val apis = HashMap<String, Api>()
     private var ids = 0
+
+    /** Shows the lock screen instead of the pages. */
+    var locked by mutableStateOf(prefs.lock)
+    /** When the app went out of sight, by the clock that also runs while the phone sleeps. */
+    var leftAt = 0L
+    fun unlock() { locked = false }
+
+    /** Set while the app is on screen. */
+    var screen: MainActivity? = null
+    var pickFile: ((String) -> Unit)? = null
+    var askToTell: (() -> Unit)? = null
+    private var onFile: ((android.net.Uri) -> Unit)? = null
+    private var onAllowed: ((Boolean) -> Unit)? = null
+    fun saveAs(name: String, then: (android.net.Uri) -> Unit) { onFile = then; runCatching { pickFile?.invoke(name) }.onFailure { say("This phone has no app to choose a place for the file.") } }
+    fun picked(u: android.net.Uri?) { val f = onFile; onFile = null; if (u != null) f?.invoke(u) }
+    fun mayTell(then: (Boolean) -> Unit) { onAllowed = then; askToTell?.invoke() }
+    fun allowed(yes: Boolean) { onAllowed?.invoke(yes); onAllowed = null }
+
+    /** Two columns: the overview stays on the left, and pages open next to it. */
+    var wide by mutableStateOf(false)
+    /** What is next to the overview while no other page is open. */
+    var side = Entry("server", ids++); private set
     private var snack: Job? = null
 
     /** The server the app opens with. Empty for the one used last. */
@@ -70,10 +95,16 @@ class App(val scope: CoroutineScope, private val store: ServerStore) {
         val s = servers.firstOrNull { it.id == id } ?: return
         if (current != id) { current = id; store.current = id }
         adding = false; notice = null; form = null; unsaved = 0
-        stack.clear()
+        stack.clear(); side = Entry("server", ids++)
         api = s.session?.let { apiOf(s, it) }
         if (api != null) { api!!.links.recheck(); go("home") }
     }
+
+    /** The way the next page comes in after a swipe: -1 from the left, 1 from the right, 0 without moving because the swipe did that already. */
+    var turn: Int? = null
+
+    /** Switches after a swipe. Unlike the menu this can happen by accident, so it asks before anything typed is lost. */
+    fun swipeTo(id: String, way: Int) = leave { turn = way; switchTo(id) }
 
     private fun apiOf(s: Saved, session: Session): Api = apis.getOrPut(s.id) {
         lateinit var mine: Api
@@ -83,6 +114,9 @@ class App(val scope: CoroutineScope, private val store: ServerStore) {
         mine = Api(session, links, { ifMine { change(s.id) { it.copy(session = session) } } }, { scope.launch { ifMine { end(s.id, "Your sign-in has ended. Sign in again.") } } })
         mine
     }
+
+    /** The connection of any server on the list, or null when it is signed out. */
+    fun apiFor(id: String): Api? = servers.firstOrNull { it.id == id }?.let { s -> s.session?.let { apiOf(s, it) } }
 
     /** Its connection, no longer the server's own, to end the sign-in with. Also when it was not opened since the app started. */
     private fun take(s: Saved): Api? { val a = apis[s.id] ?: s.session?.let { apiOf(s, it) }; apis.remove(s.id); return a }
@@ -140,8 +174,21 @@ class App(val scope: CoroutineScope, private val store: ServerStore) {
 
     fun go(route: String, vararg args: String) { stack.add(Entry((listOf(route) + args.map(::enc)).joinToString(":"), ids++)) }
 
-    fun back() {
-        if (unsaved > 0) confirm("Discard changes?", count(unsaved.toLong(), "setting") + " not saved.", "Discard") { unsaved = 0; pop() } else pop()
+    fun back() = leave { pop() }
+
+    private fun leave(then: () -> Unit) {
+        if (unsaved > 0) confirm("Discard changes?", count(unsaved.toLong(), "setting") + " not saved.", "Discard") { unsaved = 0; then() } else then()
+    }
+
+    /** Opens a page from the overview. Next to it, the page takes the place of the one that was open. */
+    fun open(route: String, vararg args: String) { if (wide && stack.size > 1) leave { while (stack.size > 1) stack.removeAt(stack.lastIndex); go(route, *args) } else go(route, *args) }
+
+    /** Shows a page asked for from outside the app: by a notification, the widget or a shortcut. */
+    fun follow(id: String, route: String) {
+        val s = servers.firstOrNull { it.id == id.ifEmpty { current } } ?: return
+        if (route != "home" && lan.home.foreman.ui.areas.none { (_, list) -> list.any { it.route == route } }) return
+        fun show() { if (s.id != current || api == null) switchTo(s.id); if (api == null) return; adding = false; form = null; while (stack.size > 1) stack.removeAt(stack.lastIndex); if (route != "home") go(route) }
+        if (api == null) show() else leave { show() }
     }
 
     /** Closes a page whose work is done, unless it was left in the meantime. */
@@ -160,7 +207,7 @@ class App(val scope: CoroutineScope, private val store: ServerStore) {
 
     fun say(text: String) {
         snack?.cancel()
-        snack = scope.launch { snacks.showSnackbar(text, withDismissAction = text.length > 60, duration = if (text.length > 60) androidx.compose.material3.SnackbarDuration.Long else androidx.compose.material3.SnackbarDuration.Short) }
+        snack = scope.launch { snacks.showSnackbar(tr(text), withDismissAction = text.length > 60, duration = if (text.length > 60) androidx.compose.material3.SnackbarDuration.Long else androidx.compose.material3.SnackbarDuration.Short) }
     }
 
     fun confirm(title: String, body: String, label: String, destructive: Boolean = true, block: suspend (Api) -> Unit) {

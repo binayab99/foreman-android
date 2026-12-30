@@ -64,6 +64,24 @@ class DemoTest {
         time = time.plusSeconds(20); assertEquals("idle", get("/admin/tasks").list().first().s("state")); assertEquals(2, get("/admin/tasks/scan/history").list().size); assertEquals("completed", get("/admin/jobs").list().first().s("state"))
     }
 
+    @Test fun newPages() {
+        for (p in listOf("/admin/access-groups", "/admin/subtitles?limit=50", "/admin/subtitle-jobs", "/admin/downloads/preparations?limit=100", "/admin/downloads/storage/files?limit=50&sort=size&state=cached", "/admin/downloads/storage/events?limit=30", "/admin/autoscan/sources", "/admin/autoscan/events?limit=25", "/admin/autoscan/connections", "/admin/autoscan/scan-source-plugins",
+            "/admin/collections?library_id=1", "/admin/collections/k1/items?limit=100", "/admin/metadata/items?limit=50&library_id=1&q=sin", "/admin/sections?scope=home", "/admin/sections?scope=library&library_id=1")) assertTrue(p, get(p).list().isNotEmpty())
+        for (w in listOf("activity", "titles", "people", "library", "devices", "bandwidth", "problems", "ai")) for (r in listOf("7d", "30d", "90d", "1y", "all")) assertTrue(w, get("/admin/insights/$w?range=$r&tz=UTC").length() > 0)
+        val a = get("/admin/insights/activity?range=30d"); assertEquals(a.o("summary").i("plays"), a.list("buckets").sumOf { it.i("direct") + it.i("remux") + it.i("transcode") }); assertEquals(30, a.list("buckets").size)
+        send("PUT", "/admin/sections/order?scope=home", "ordered_ids" to listOf("h3", "h1", "h2", "h4", "h5")); assertEquals("h3", get("/admin/sections/order?scope=home").strings("ordered_ids").first()); assertEquals(5, get("/admin/sections?scope=home").list().size)
+        send("PUT", "/admin/collections/order", "library_id" to "1", "ordered_ids" to listOf("k3", "k1", "k2")); assertEquals(listOf("k3", "k1", "k2"), get("/admin/collections/order?library_id=1").strings("ordered_ids"))
+        send("PATCH", "/admin/collections/k1/items", "add" to listOf(obj("content_id" to "m6"))); send("DELETE", "/admin/collections/k1/items/m1"); assertEquals(listOf("m2", "m3", "m6"), get("/admin/collections/k1/items").list().map { it.s("media_item_id") }); assertEquals(3, get("/admin/collections/k1").i("item_count"))
+        send("PUT", "/admin/collections/k1/items/order", "ordered_ids" to listOf("m6", "m3", "m2")); assertEquals("m6", get("/admin/collections/k1/items").list().first().s("media_item_id"))
+        val made = send("POST", "/admin/collections/import/tmdb", "title" to "Top", "library_id" to "1").s("id"); assertTrue(made in ids("/admin/collections?library_id=1")); assertFalse(made in ids("/admin/collections?library_id=2"))
+        send("POST", "/admin/downloads/preparations/pause", "ids" to listOf("p1")); assertEquals("paused", get("/admin/downloads/preparations").list().first().s("state")); send("POST", "/admin/downloads/preparations/cancel", "ids" to listOf("p1")); assertFalse("p1" in ids("/admin/downloads/preparations"))
+        assertTrue(send("POST", "/admin/downloads/storage/locations/server/cleanup").i("freed_bytes") > 0); assertFalse("f4" in ids("/admin/downloads/storage/files"))
+        send("PUT", "/admin/users/2", "access_group_id" to "g2"); assertEquals(2, get("/admin/access-groups").list().first { it.s("id") == "g2" }.i("member_count")); send("DELETE", "/admin/access-groups/g2"); assertEquals("g1", get("/admin/users/2").s("access_group_id"))
+        send("PUT", "/admin/subtitle-providers/subsource", "enabled" to true, "api_key" to "x"); assertTrue(get("/admin/subtitle-providers/subsource").b("has_api_key")); send("DELETE", "/admin/subtitles/s1"); assertFalse("s1" in ids("/admin/subtitles"))
+        send("PUT", "/admin/autoscan/settings", "enabled" to false); assertFalse(get("/admin/autoscan/status").b("enabled")); assertTrue(send("POST", "/admin/autoscan/sources/a1/webhook").b("webhook_configured"))
+        assertTrue(send("POST", "/admin/backups/${ids("/admin/backups").first()}/download-links", "scope" to "full").list().isNotEmpty()); assertTrue(get("/sections/recipes").list("categories").isNotEmpty()); assertTrue(get("/admin/collections/templates").list("categories").isNotEmpty())
+    }
+
     @Test fun signingIn() {
         assertTrue(opensDemo("demo", "demo", "demo")); assertTrue(opensDemo("", "Demo ", "demo"))
         assertFalse(opensDemo("https://silo.example.org", "demo", "demo")); assertFalse(opensDemo("demo", "demo", "")); assertFalse(opensDemo("demo", "admin", "demo"))

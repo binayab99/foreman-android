@@ -1,12 +1,10 @@
 package lan.home.foreman.ui.components
 
-import lan.home.foreman.R as CommonR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import lan.home.foreman.ui.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -33,7 +31,7 @@ fun SiloTopBar(
     val back: @Composable () -> Unit = {
         if (onBackClick != null) {
             FilledTonalIconButton(onBackClick, IconButtonDefaults.shapes(), Modifier.padding(horizontal = 8.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(CommonR.string.common_navigateBack))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, lan.home.foreman.tr("Navigate back"))
             }
         }
     }

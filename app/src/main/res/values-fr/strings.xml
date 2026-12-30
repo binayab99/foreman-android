@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">État du serveur</string>
+    <string name="widget_about">Si votre serveur fonctionne, combien regardent et ce qui vous attend</string>
+</resources>

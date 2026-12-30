@@ -2,6 +2,7 @@ package lan.home.foreman
 
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -82,6 +83,24 @@ class Api(val session: Session, val links: Links, private val save: (Session) ->
             if (!links.addresses.both || e.slow || (e.sent && method != "GET")) throw e
             return raw(links.address(), method, path, body, token, etag)
         }
+    }
+
+    /** Copies what a short-lived link of the server gives. The link itself is the permission, so no sign-in is sent along. Blocks. */
+    suspend fun download(link: String, out: java.io.OutputStream): Long {
+        val at = links.address()
+        if (at == DEMO_SERVER) { val text = "This is a pretend backup from the demo.\n".toByteArray(); out.write(text); return text.size.toLong() }
+        val c = URL(if ("://" in link) link else at + "/" + link.trimStart('/')).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 10_000; c.readTimeout = 60_000; c.instanceFollowRedirects = false
+            if (c.responseCode != 200) throw ApiError(c.responseCode, "The download was refused with error ${c.responseCode}.")
+            val size = c.contentLengthLong; val n = c.inputStream.use { from ->
+                val part = ByteArray(1 shl 16); var n = 0L
+                while (true) { kotlinx.coroutines.currentCoroutineContext().ensureActive(); val r = from.read(part); if (r < 0) break; out.write(part, 0, r); n += r }
+                n
+            }
+            if (size >= 0 && n != size) throw ApiError(0, "The download stopped before it was complete.")
+            return n
+        } catch (e: IOException) { throw ApiError(0, "The download failed: " + (e.message ?: e.javaClass.simpleName)) } finally { c.disconnect() }
     }
 
     private suspend fun refresh() {

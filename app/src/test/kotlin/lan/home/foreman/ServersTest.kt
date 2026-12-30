@@ -1,6 +1,7 @@
 package lan.home.foreman
 
 import kotlinx.coroutines.runBlocking
+import lan.home.foreman.ui.swiped
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -13,6 +14,10 @@ class ServersTest {
         assertEquals(b, both.known(lan, "B")); assertEquals(a, both.known(vpn, "A"))
         assertNull("a third server on a third network", both.known(lan, "C"))
         assertNull("either could be meant", both.known(lan, "")); assertEquals(a, both.known(web, ""))
+    }
+    @Test fun aSwipeSkipsServersThatNeedASignIn() {
+        val c = Saved("c", "", "cat", Addresses(web, "", "C"), Session(web, "t", "", "cat"))
+        assertEquals(listOf(a, c), listOf(a, b, c).swiped("a")); assertEquals(listOf(c), listOf(a, b, c).swiped("c"))
     }
     @Test fun addressCountsForServersFromBeforeIdentities() {
         val old = a.copy(addresses = Addresses.of(lan, ""))

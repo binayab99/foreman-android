@@ -1,5 +1,6 @@
 package lan.home.foreman.ui
 
+import lan.home.foreman.tr
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -39,7 +40,7 @@ fun LibrariesPage() {
                 libs.sortedBy { it.i("sort_order") }.forEach { x ->
                     val waiting = queue[x.s("id")]?.i("pending_count") ?: 0
                     val icon = when (x.s("type")) { "audiobooks", "podcasts" -> Icons.Outlined.Headphones; "ebooks", "manga" -> Icons.AutoMirrored.Outlined.MenuBook; "series" -> Icons.Outlined.Tv; else -> Icons.Outlined.Movie }
-                    SettingsNavigationRow(x.s("name"), icon = icon, iconTint = if (x.s("scan_warning_code").isNotEmpty()) SiloAccent.Rose else SiloAccent.Blue,
+                    SettingsNavigationRow(asIs(x.s("name")), icon = icon, iconTint = if (x.s("scan_warning_code").isNotEmpty()) SiloAccent.Rose else SiloAccent.Blue,
                         value = if (!x.b("enabled")) "Off" else null, onClick = { app.go("library", x.s("id")) },
                         description = x.s("scan_warning_message").ifEmpty { dots(typeName(x.s("type")), if (x.s("last_scanned_at").isEmpty()) "never scanned" else "scanned " + ago(x.s("last_scanned_at")), if (waiting > 0) "%,d in the match queue".format(waiting) else null) })
                 }
@@ -62,7 +63,7 @@ fun LibraryPage(id: String) {
     val app = LocalApp.current
     val l = load("main", 10_000) { a -> (a.all("/libraries").firstOrNull { it.s("id") == id } ?: throw ApiError(404, "This library no longer exists.")) to a.json("/libraries/$id/metadata-match-queue?limit=1") }
     val lib = l.data?.first
-    Page(lib?.s("name").orEmpty(), l) {
+    Page(asIs(lib?.s("name").orEmpty()), l) {
         val (x, queue) = l.data ?: return@Page
         fun set(vararg p: Pair<String, Any?>) = app.act { a -> a.send("PATCH", "/libraries/$id", obj(*p)); l.reload() }
         if (x.s("scan_warning_code").isNotEmpty()) item(key = "warn") { SettingsStatusBanner("Problem with the last scan", x.s("scan_warning_message").ifEmpty { words(x.s("scan_warning_code")) }) }
@@ -121,7 +122,7 @@ fun LibraryPage(id: String) {
         }
         item(key = "rename") {
             SettingsSectionCard {
-                SettingsNavigationRow("Rename", value = x.s("name"), onClick = { app.ask("Rename library", listOf(Input("n", "Name", x.s("name"), required = true))) { a, v -> a.send("PATCH", "/libraries/$id", obj("name" to v["n"]!!.trim())); l.reload() } })
+                SettingsNavigationRow("Rename", value = asIs(x.s("name")), onClick = { app.ask("Rename library", listOf(Input("n", "Name", x.s("name"), required = true))) { a, v -> a.send("PATCH", "/libraries/$id", obj("name" to v["n"]!!.trim())); l.reload() } })
                 SettingsRow("Type", value = typeName(x.s("type")))
                 SettingsDestructiveRow("Delete library", {
                     app.ask("Delete ${x.s("name")}?", listOf(Input("n", "Type the library's name to confirm", required = true)), "Delete", "Its titles and their metadata leave the server. The files on disk are not touched.") { a, v ->
@@ -162,7 +163,7 @@ fun FolderPage(library: String, start: String) {
         item(key = path) {
             SettingsSectionCard {
                 if (path != "/") SettingsNavigationRow("Up one level", icon = Icons.Outlined.ArrowUpward, showChevron = false, onClick = { path = j.s("parent").ifEmpty { "/" } })
-                j.list().forEach { d -> SettingsNavigationRow(d.s("name"), icon = Icons.Outlined.Folder, iconTint = SiloAccent.Amber, onClick = { path = d.s("path") }) }
+                j.list().forEach { d -> SettingsNavigationRow(asIs(d.s("name")), icon = Icons.Outlined.Folder, iconTint = SiloAccent.Amber, onClick = { path = d.s("path") }) }
                 if (j.list().isEmpty()) SettingsProse("No folders in here.")
             }
         }
@@ -195,8 +196,8 @@ fun ProvidersPage(id: String, name: String) {
                 SettingsSection(if (shown.size > 1 || level.isNotEmpty()) words(level) else null) {
                     entries.forEachIndexed { n, e ->
                         SettingsRow(e.s("provider_slug").ifEmpty { e.s("capability_id") }, description = if (e.b("local")) "Files next to the video" else null) {
-                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n - 1, removeAt(n)) } } }, enabled = n > 0) { Icon(Icons.Outlined.KeyboardArrowUp, "Move ${e.s("provider_slug")} up") }
-                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n + 1, removeAt(n)) } } }, enabled = n < entries.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, "Move ${e.s("provider_slug")} down") }
+                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n - 1, removeAt(n)) } } }, enabled = n > 0) { Icon(Icons.Outlined.KeyboardArrowUp, tr("Move ${e.s("provider_slug")} up")) }
+                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n + 1, removeAt(n)) } } }, enabled = n < entries.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, tr("Move ${e.s("provider_slug")} down")) }
                             SettingsSwitch(e.b("enabled"), { on -> edit(at) { x -> x.mapIndexed { k, y -> if (k == n) J(y.toString()).put("enabled", on) else y } } })
                         }
                     }
@@ -269,8 +270,8 @@ fun UnmatchedPage() {
         else item(key = "list") {
             SettingsSection(count(p.extra.i("total"), "title")) {
                 p.items.forEach { x ->
-                    SettingsNavigationRow(x.s("title"), description = dots(x.s("library_name"), words(x.s("content_type")), x.i("year").takeIf { it > 0 }?.toString()), onClick = {
-                        if (hidden) app.confirm("Match this again?", x.s("title"), "Stop ignoring", destructive = false) { a -> a.send("DELETE", "/libraries/unmatched-items/${enc(x.s("content_id"))}/ignore"); l.reload() }
+                    SettingsNavigationRow(asIs(x.s("title")), description = dots(asIs(x.s("library_name")), words(x.s("content_type")), x.i("year").takeIf { it > 0 }?.toString()), onClick = {
+                        if (hidden) app.confirm("Match this again?", asIs(x.s("title")), "Stop ignoring", destructive = false) { a -> a.send("DELETE", "/libraries/unmatched-items/${enc(x.s("content_id"))}/ignore"); l.reload() }
                         else app.go("match", x.s("content_id"), x.s("library_id"), x.s("title"))
                     })
                 }
@@ -307,10 +308,10 @@ fun MatchPage(id: String, library: String, title: String) {
             else item(key = "found") {
                 SettingsSection("Results", footer = "Tap the right one.") {
                     all.forEach { c ->
-                        SettingsNavigationRow(c.s("title"), value = c.i("year").takeIf { it > 0 }?.toString(),
+                        SettingsNavigationRow(asIs(c.s("title")), value = c.i("year").takeIf { it > 0 }?.toString(),
                             description = dots(c.strings("sources").joinToString(", "), c.s("original_title").takeIf { it != c.s("title") }) + c.s("overview").let { if (it.isEmpty()) "" else "\n" + it.take(160) + if (it.length > 160) "…" else "" },
                             onClick = {
-                                app.confirm("Use this match?", dots(c.s("title"), c.i("year").takeIf { it > 0 }?.toString()), "Match", destructive = false) { a ->
+                                app.confirm("Use this match?", dots(asIs(c.s("title")), c.i("year").takeIf { it > 0 }?.toString()), "Match", destructive = false) { a ->
                                     a.send("POST", "$base/apply", obj("library_id" to library, "provider_ids" to c.o("provider_ids"))); app.say("Matched"); app.close(here)
                                 }
                             })

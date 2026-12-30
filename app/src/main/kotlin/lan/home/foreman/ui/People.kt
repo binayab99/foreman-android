@@ -1,5 +1,6 @@
 package lan.home.foreman.ui
 
+import lan.home.foreman.tr
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -50,7 +51,7 @@ fun UsersPage() {
         item(key = "list") {
             SettingsSectionCard {
                 shown.forEach { u ->
-                    SettingsNavigationRow(u.s("username"), icon = if (u.s("role") == "admin") Icons.Outlined.AdminPanelSettings else Icons.Outlined.Person, iconTint = if (!u.b("enabled")) SiloSecondaryText else SiloAccent.Rose,
+                    SettingsNavigationRow(asIs(u.s("username")), icon = if (u.s("role") == "admin") Icons.Outlined.AdminPanelSettings else Icons.Outlined.Person, iconTint = if (!u.b("enabled")) SiloSecondaryText else SiloAccent.Rose,
                         description = dots(u.s("email"), if (u.s("last_active_at").isEmpty()) "never active" else "active " + ago(u.s("last_active_at"))),
                         value = if (!u.b("enabled")) "Disabled" else if (u.b("is_owner")) "Owner" else if (u.s("role") == "admin") "Admin" else null, onClick = { app.go("user", u.s("id")) })
                 }
@@ -73,7 +74,8 @@ fun UsersPage() {
     }
 }
 
-private val permissionNames = listOf("marker_edit" to "Edit skip markers", "metadata_curation" to "Edit titles and metadata")
+val qualities = listOf("" to "No limit", "2160p" to "4K", "1080p" to "1080p", "720p" to "720p", "480p" to "480p")
+val permissionNames = listOf("marker_edit" to "Edit skip markers", "metadata_curation" to "Edit titles and metadata")
 
 @Composable
 fun UserPage(id: String) {
@@ -84,16 +86,21 @@ fun UserPage(id: String) {
         val u = a.get(base)
         Triple(u, a.all("/libraries"), a.all("$base/login-sessions"))
     }
+    val groups = load("groups") { it.all("/admin/access-groups") }.data.orEmpty()
     val u = l.data?.first?.json
-    Page(u?.s("username").orEmpty(), l) {
+    Page(asIs(u?.s("username").orEmpty()), l) {
         val (reply, libs, sessions) = l.data ?: return@Page
         val x = reply.json; val now = x.o("effective_policy")
         suspend fun put(a: Api, vararg p: Pair<String, Any?>) { a.send("PUT", base, obj(*p), reply.etag); l.reload() }
         fun set(vararg p: Pair<String, Any?>) = app.act { a -> try { put(a, *p) } catch (e: ApiError) { l.reload(); throw e } }
         item(key = "id") {
             SettingsSection("Account", footer = if (x.b("is_owner")) "This is the owner's account." else null) {
-                SettingsNavigationRow("Username", value = x.s("username"), onClick = { app.ask("Username", listOf(Input("v", "Username", x.s("username"), required = true))) { a, v -> put(a, "username" to v["v"]!!.trim()) } })
-                SettingsNavigationRow("Email", value = x.s("email"), onClick = { app.ask("Email", listOf(Input("v", "Email", x.s("email")))) { a, v -> put(a, "email" to v["v"]!!.trim()) } })
+                if (x.s("role") != "admin" && groups.isNotEmpty()) {
+                    val at = groups.indexOfFirst { it.s("id") == x.s("access_group_id") }
+                    SettingsIndexedDropdownRow("Access group", groups.getOrNull(at)?.s("name")?.let(::asIs) ?: "None", groups.map { asIs(it.s("name")) }, at, { set("access_group_id" to groups[it].s("id")) })
+                }
+                SettingsNavigationRow("Username", value = asIs(x.s("username")), onClick = { app.ask("Username", listOf(Input("v", "Username", x.s("username"), required = true))) { a, v -> put(a, "username" to v["v"]!!.trim()) } })
+                SettingsNavigationRow("Email", value = asIs(x.s("email")), onClick = { app.ask("Email", listOf(Input("v", "Email", x.s("email")))) { a, v -> put(a, "email" to v["v"]!!.trim()) } })
                 SettingsSwitchRow("Can sign in", x.b("enabled"), { on ->
                     if (on) set("enabled" to true) else app.confirm("Disable ${x.s("username")}?", "They are signed out and cannot sign in until you enable the account again.", "Disable") { a -> put(a, "enabled" to false) }
                 }, enabled = !x.b("is_owner"))
@@ -134,7 +141,7 @@ fun UserPage(id: String) {
                 limit("Profiles", "max_profiles")
                 limit("Speed away from home", "max_remote_stream_bitrate_kbps", unit = " kbps")
                 limit("Speed at home", "max_local_stream_bitrate_kbps", unit = " kbps")
-                val quality = listOf("" to "No limit", "2160p" to "4K", "1080p" to "1080p", "720p" to "720p", "480p" to "480p")
+                val quality = qualities
                 val own = if (x.isNull("max_playback_quality")) null else x.s("max_playback_quality")
                 fun name(q: String) = quality.firstOrNull { it.first == q }?.second ?: q
                 SettingsIndexedDropdownRow("Highest quality", own?.let(::name) ?: "Default (${name(now.s("max_playback_quality")).lowercase()})", listOf("Use default") + quality.map { it.second }, if (own == null) 0 else quality.indexOfFirst { it.first == own } + 1,
@@ -145,7 +152,7 @@ fun UserPage(id: String) {
             val own = if (x.isNull("library_ids")) null else x.strings("library_ids")
             SettingsSection("Libraries", footer = if (own != null && own.isEmpty()) "No library is switched on, so this account sees nothing." else null) {
                 SettingsSwitchRow("Use default access", own == null, { on -> set("library_ids" to if (on) null else libs.map { it.s("id") }) }, description = "Follow the access group.")
-                if (own != null) libs.forEach { b -> SettingsSwitchRow(b.s("name"), b.s("id") in own, { on -> set("library_ids" to if (on) own + b.s("id") else own - b.s("id")) }, nested = true) }
+                if (own != null) libs.forEach { b -> SettingsSwitchRow(asIs(b.s("name")), b.s("id") in own, { on -> set("library_ids" to if (on) own + b.s("id") else own - b.s("id")) }, nested = true) }
             }
         }
         item(key = "security") {
@@ -166,7 +173,7 @@ fun UserPage(id: String) {
             SettingsSection("Signed in on", footer = if (sessions.isEmpty()) null else "Tap a device to sign it out.") {
                 if (sessions.isEmpty()) SettingsProse("No device is signed in.")
                 sessions.forEach { s ->
-                    SettingsRow(s.s("device_name").ifEmpty { words(s.s("device_platform")).ifEmpty { "Unknown device" } }, description = dots(words(s.s("device_platform")), s.s("ip_address")), value = if (s.b("current")) "This app" else ago(s.s("last_seen_at").ifEmpty { s.s("created_at") }), onClick = {
+                    SettingsRow(asIs(s.s("device_name")).ifEmpty { words(s.s("device_platform")).ifEmpty { "Unknown device" } }, description = dots(words(s.s("device_platform")), s.s("ip_address")), value = if (s.b("current")) "This app" else ago(s.s("last_seen_at").ifEmpty { s.s("created_at") }), onClick = {
                         app.confirm("Sign this device out?", s.s("device_name"), "Sign out") { a -> a.send("DELETE", "$base/login-sessions/${enc(s.s("id"))}"); l.reload() }
                     })
                 }
@@ -223,7 +230,7 @@ fun InvitesPage() {
                             a.send("PUT", path, obj("label" to v["label"].orEmpty().trim(), "max_uses" to max)); l.reload()
                         }
                     }) {
-                        IconButton({ app.confirm("Delete this code?", i.s("code"), "Delete") { a -> a.send("DELETE", path); l.reload() } }) { Icon(Icons.Outlined.Delete, "Delete ${i.s("code")}", tint = TheatreGlassColors.SecondaryText) }
+                        IconButton({ app.confirm("Delete this code?", i.s("code"), "Delete") { a -> a.send("DELETE", path); l.reload() } }) { Icon(Icons.Outlined.Delete, tr("Delete ${i.s("code")}"), tint = TheatreGlassColors.SecondaryText) }
                         SettingsSwitch(i.b("enabled"), { on -> app.act { a -> a.send("PUT", path, obj("enabled" to on)); l.reload() } })
                     }
                 }
@@ -253,7 +260,7 @@ fun RequestsPage() {
             fun answer(what: String, done: String) = app.act(done) { a -> a.send("POST", "/admin/requests/${enc(r.s("id"))}/$what", obj()); l.reload() }
             SettingsSectionCard {
                 val seasons = r.optJSONArray("seasons")?.let { a -> (0 until a.length()).joinToString(", ") { a.get(it).toString() } }.orEmpty()
-                SettingsRow(dots(r.s("title"), r.i("year").takeIf { it > 0 }?.toString()), value = ago(r.s("created_at")),
+                SettingsRow(dots(asIs(r.s("title")), r.i("year").takeIf { it > 0 }?.toString()), value = ago(r.s("created_at")),
                     description = dots(words(r.s("media_type")), if (seasons.isEmpty()) null else "season $seasons", words(r.s("status")), r.s("outcome_reason")) + r.s("last_error").let { if (it.isEmpty()) "" else "\n$it" })
                 when (views[tab].first) {
                     "needs_approval" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -261,7 +268,7 @@ fun RequestsPage() {
                         Box(Modifier.weight(1f)) { SettingsButtonRow("Decline", { app.ask("Decline ${r.s("title")}?", listOf(Input("r", "Reason", hint = "The person who asked can see it.")), "Decline") { a, v -> a.send("POST", "/admin/requests/${enc(r.s("id"))}/decline", obj().apply { v["r"]?.trim()?.takeIf { it.isNotEmpty() }?.let { put("reason", it) } }); l.reload() } }) }
                     }
                     "failed" -> SettingsButtonRow("Try again", { answer("retry", "Trying again") }, labelColor = SiloAccent.Blue)
-                    "in_progress" -> SettingsButtonRow("Cancel request", { app.confirm("Cancel this request?", r.s("title"), "Cancel request") { a -> a.send("POST", "/admin/requests/${enc(r.s("id"))}/cancel", obj()); l.reload() } })
+                    "in_progress" -> SettingsButtonRow("Cancel request", { app.confirm("Cancel this request?", asIs(r.s("title")), "Cancel request") { a -> a.send("POST", "/admin/requests/${enc(r.s("id"))}/cancel", obj()); l.reload() } })
                 }
             }
         }
@@ -303,7 +310,7 @@ fun IssuesPage() {
         if (p.items.isEmpty()) empty("No issues here", null, Icons.Outlined.Flag)
         else item(key = "list") {
             SettingsSectionCard {
-                p.items.forEach { i -> SettingsNavigationRow(i.o("target").s("title").ifEmpty { "Issue" }, description = dots(words(i.s("category")), i.s("numbering"), count(i.i("report_count"), "report"), i.s("latest_description").take(120)), value = ago(i.s("updated_at")), onClick = { app.go("issue", i.s("id")) }) }
+                p.items.forEach { i -> SettingsNavigationRow(asIs(i.o("target").s("title")).ifEmpty { "Issue" }, description = dots(words(i.s("category")), i.s("numbering"), count(i.i("report_count"), "report"), i.s("latest_description").take(120)), value = ago(i.s("updated_at")), onClick = { app.go("issue", i.s("id")) }) }
             }
         }
         more(app, l, path)
@@ -322,16 +329,16 @@ fun IssuePage(id: String) {
         }
         item(key = "head") {
             SettingsSection(null) {
-                SettingsRow(x.o("target").s("title"), description = dots(words(x.s("category")), x.s("numbering"), x.o("version").s("label")), value = words(x.s("status")))
+                SettingsRow(asIs(x.o("target").s("title")), description = dots(words(x.s("category")), x.s("numbering"), x.o("version").s("label")), value = words(x.s("status")))
                 x.list("files").forEach { f -> SettingsRow(f.s("file_path").substringAfterLast('/'), description = dots(f.s("library_name"), f.s("resolution"), f.s("video_codec"), if (f.b("present")) null else "file is gone")) }
             }
         }
         item(key = "reports") {
-            SettingsSection("Reports") { x.list("reports").forEach { p -> SettingsRow(p.s("reporter_name"), description = p.s("description").ifEmpty { "No description" } + (if (p.isNull("position_ms")) "" else "\nat " + clock(p.i("position_ms") / 1000)), value = ago(p.s("created_at"))) } }
+            SettingsSection("Reports") { x.list("reports").forEach { p -> SettingsRow(asIs(p.s("reporter_name")), description = p.s("description").ifEmpty { "No description" } + (if (p.isNull("position_ms")) "" else "\nat " + clock(p.i("position_ms") / 1000)), value = ago(p.s("created_at"))) } }
         }
         val talk = x.list("activity")
         if (talk.isNotEmpty()) item(key = "talk") {
-            SettingsSection("Activity") { talk.forEach { t -> SettingsRow(t.s("author_name").ifEmpty { words(t.s("author")) }, description = t.s("body").ifEmpty { "Set to " + words(t.s("status_to")).lowercase() }, value = ago(t.s("created_at"))) } }
+            SettingsSection("Activity") { talk.forEach { t -> SettingsRow(asIs(t.s("author_name")).ifEmpty { words(t.s("author")) }, description = t.s("body").ifEmpty { "Set to " + words(t.s("status_to")).lowercase() }, value = ago(t.s("created_at"))) } }
         }
         item(key = "do") {
             SettingsSectionCard {
@@ -357,8 +364,8 @@ fun DevicesPage() {
             SettingsSection(null, footer = "To sign a device out, open its user.") {
                 p.items.forEach { d ->
                     val kind = d.s("device_platform").lowercase()
-                    SettingsNavigationRow(d.s("device_name").ifEmpty { words(kind).ifEmpty { "Unknown device" } }, icon = if ("tv" in kind || "roku" in kind) Icons.Outlined.Tv else if ("web" in kind || "browser" in kind) Icons.Outlined.Language else Icons.Outlined.PhoneAndroid, iconTint = SiloAccent.Rose,
-                        description = dots(d.s("username"), words(kind), d.s("client_version")), value = ago(d.s("last_updated")), onClick = { app.go("user", d.s("user_id")) })
+                    SettingsNavigationRow(asIs(d.s("device_name")).ifEmpty { words(kind).ifEmpty { "Unknown device" } }, icon = if ("tv" in kind || "roku" in kind) Icons.Outlined.Tv else if ("web" in kind || "browser" in kind) Icons.Outlined.Language else Icons.Outlined.PhoneAndroid, iconTint = SiloAccent.Rose,
+                        description = dots(asIs(d.s("username")), words(kind), d.s("client_version")), value = ago(d.s("last_updated")), onClick = { app.go("user", d.s("user_id")) })
                 }
             }
         }

@@ -45,7 +45,7 @@ fun PluginsPage() {
             SettingsSection("Installed") {
                 all.sortedBy { pluginName(it).lowercase() }.forEach { p ->
                     val state = p.o("runtime").s("state"); val bad = state == "failed" || state == "backoff"
-                    SettingsNavigationRow(pluginName(p), icon = Icons.Outlined.Extension, iconTint = if (bad) SiloAccent.Rose else if (p.b("enabled")) SiloAccent.Violet else SiloSecondaryText,
+                    SettingsNavigationRow(asIs(pluginName(p)), icon = Icons.Outlined.Extension, iconTint = if (bad) SiloAccent.Rose else if (p.b("enabled")) SiloAccent.Violet else SiloSecondaryText,
                         description = if (bad) p.o("runtime").s("last_error").ifEmpty { "Not working" } else dots(p.s("version"), p.s("repository_name")),
                         value = if (!p.b("enabled")) "Off" else if (hasUpdate(p)) "Update" else null, onClick = { app.go("plugin", p.s("id")) })
                 }
@@ -66,7 +66,7 @@ fun PluginPage(id: String) {
     val app = LocalApp.current; val base = "$INSTALLED/$id"
     val l = load("main", 10_000) { a -> a.all(INSTALLED).firstOrNull { it.s("id") == id } ?: throw ApiError(404, "This plugin is no longer installed.") }
     val p = l.data
-    Page(p?.let(::pluginName).orEmpty(), l) {
+    Page(asIs(p?.let(::pluginName).orEmpty()), l) {
         val x = l.data ?: return@Page; val run = x.o("runtime"); val fail = x.optJSONObject("update_failure")
         fun set(vararg v: Pair<String, Any?>) = app.act { a -> a.send("PUT", base, obj(*v)); l.reload() }
         if (run.s("last_error").isNotEmpty() && run.s("state") in listOf("failed", "backoff")) item(key = "err") { SettingsStatusBanner("Not working", run.s("last_error")) }
@@ -188,7 +188,7 @@ fun CatalogPage() {
                 SettingsSection(repo.ifEmpty { "Other" }, footer = if (list.first().s("source_kind") == "external") "Not reviewed by the Silo project." else null) {
                     list.sortedBy { pluginName(it).lowercase() }.forEach { p ->
                         val got = p.s("plugin_id") in have
-                        SettingsNavigationRow(pluginName(p), description = dots(p.s("version"), p.o("presentation").s("summary")), value = if (got) "Installed" else null, showChevron = !got, enabled = !got, onClick = {
+                        SettingsNavigationRow(asIs(pluginName(p)), description = dots(p.s("version"), p.o("presentation").s("summary")), value = if (got) "Installed" else null, showChevron = !got, enabled = !got, onClick = {
                             app.confirm("Install ${pluginName(p)}?", dots(p.s("version"), "from " + repo) + if (p.s("source_kind") == "external") "\n\nA plugin runs on your server. Install it only if you trust its author." else "", "Install", destructive = false) { a ->
                                 a.send("POST", INSTALLED, obj("repository_id" to p.s("repository_id"), "plugin_id" to p.s("plugin_id"), "version" to p.s("version"))); app.say("Installed"); l.reload()
                             }
@@ -210,7 +210,7 @@ fun ReposPage() {
             SettingsSection(null, footer = "Tap a repository to rename or remove it.") {
                 all.forEach { r ->
                     val path = "$base/${enc(r.s("id"))}"
-                    SettingsRow(r.s("display_name"), description = r.s("url").removePrefix("https://"), onClick = if (r.b("managed")) null else ({
+                    SettingsRow(asIs(r.s("display_name")), description = r.s("url").removePrefix("https://"), onClick = if (r.b("managed")) null else ({
                         app.ask("Repository", listOf(Input("name", "Name", r.s("display_name"), required = true), Input("url", "Address", r.s("url"), required = true), Input("del", "Remove this repository", "false", Kind.Toggle, hint = "Installed plugins stay, without updates."))) { a, v ->
                             if (v["del"] == "true") a.send("DELETE", path) else a.send("PUT", path, obj("display_name" to v["name"]!!.trim(), "url" to v["url"]!!.trim()))
                             l.reload()

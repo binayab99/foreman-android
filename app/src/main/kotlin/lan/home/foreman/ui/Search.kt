@@ -65,10 +65,37 @@ val spots = listOf(
     Spot("Check, pause or enable a node", "Stream nodes", "drain finish stop health", "nodes"),
     Spot("New API key", "API keys", "create token", "apikeys"),
     Spot("Revoke an API key", "API keys", "delete remove token", "apikeys"),
+    Spot("Download a backup", "Backups", "save copy phone file export", "backups"),
+    Spot("Most watched titles", "Insights", "top popular movies series statistics", "insights"),
+    Spot("When people watch", "Insights", "hours days heatmap busy", "insights"),
+    Spot("Data sent", "Insights", "bandwidth traffic network speed", "insights"),
+    Spot("Playback problems", "Insights", "buffering failed errors refused", "insights"),
+    Spot("Why files are converted", "Insights", "transcode reasons players devices", "insights"),
+    Spot("New collection", "Collections", "create add list", "collections"),
+    Spot("Collections from MDBList and TMDB", "Collections", "import list trending popular ready-made", "collections"),
+    Spot("Update a collection now", "Collections", "sync refresh", "collections"),
+    Spot("Add a home row", "Home rows", "section create recommended trending", "homerows"),
+    Spot("Order of home rows", "Home rows", "reorder move sort", "homerows"),
+    Spot("Delete subtitles", "Subtitles", "remove file", "subtitles"),
+    Spot("Subtitle sources", "Subtitles", "opensubtitles subdl subsource api key provider test", "subtitles"),
+    Spot("Subtitles being made", "Subtitles", "ai translate speech transcribe jobs stop", "subtitles"),
+    Spot("Pause or cancel a prepared download", "Prepared downloads", "stop resume queue", "downloads"),
+    Spot("Clean up prepared files", "Prepared downloads", "delete free space storage", "downloads"),
+    Spot("Check for new files now", "Autoscan", "trigger scan poll", "autoscan"),
+    Spot("Add an Autoscan source", "Autoscan", "sonarr radarr webhook connection", "autoscan"),
+    Spot("Path rules of a source", "Autoscan", "rewrite folder mapping", "autoscan"),
+    Spot("Move a user to another group", "Access groups", "member change", "groups"),
+    Spot("Limits of a group", "Access groups", "streams transcodes profiles bitrate quality 4k", "groups"),
+    Spot("Notifications", "App settings", "alerts notify server down failed push", "appsettings"),
+    Spot("App lock", "App settings", "fingerprint face pin biometric security password", "appsettings"),
+    Spot("Language", "App settings", "translation german spanish french deutsch espanol francais english", "appsettings"),
+    Spot("Home screen widget", "App settings", "shortcut launcher", "appsettings"),
+    Spot("Status of all servers", "Servers", "overview online running", "servers"),
     Spot("About Foreman", "This app", "version licence license credits source", "about"),
 )
 
-private fun plain(t: String) = Normalizer.normalize(t, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
+private val accents = Regex("\\p{Mn}+")
+private fun plain(t: String) = Normalizer.normalize(t, Normalizer.Form.NFD).replace(accents, "").lowercase()
 private val between = Regex("[^\\p{L}\\p{N}]+")
 private fun parts(t: String) = plain(t).split(between).filter { it.isNotEmpty() }
 
@@ -106,7 +133,7 @@ class Index(private val all: List<Item>) {
 
     companion object {
         fun item(title: String, detail: String, words: String, around: String, route: String, vararg args: String, url: Boolean = false) =
-            Item(Found(title, detail, route, args.toList(), url), Hay(title), Hay(title, words), Hay(around))
+            Item(Found(title, detail, route, args.toList(), url), Hay(title, tr(title)), Hay(title, words, tr(title)), Hay(around, tr(around)))
         fun fields(pages: List<SettingPage>, st: Settings?): Index = Index(
             pages.flatMap { p -> p.groups.flatMap { g -> g.fields.filter { st == null || onServer(it, st) }.map { fieldItem(it, g, p.title, "settings", p.id, it.key) } } } +
                 st?.let { rawGroups(it, pages) }.orEmpty().flatMap { g -> g.fields.map { fieldItem(it, g, "All other settings", "rawsettings", it.key) } }
@@ -115,14 +142,14 @@ class Index(private val all: List<Item>) {
             item(f.label, dots(page, g.title.takeIf { it != page }), listOf(f.desc.orEmpty(), f.key, f.unit.orEmpty(), f.options.joinToString(" ") { it.second }).joinToString(" "), page + " " + g.title, route, *args)
         fun parts() = Index(spots.map { item(it.title, it.page, it.words, it.page, it.route, *it.args) } + webAreas.map { (t, path) -> item(t, "Opens in the browser", "", "web interface", path, url = true) })
         fun things(t: Things) = Index(
-            t.libraries.map { item(it.s("name"), "Library", it.s("type"), "libraries", "library", it.s("id")) } +
-                t.users.map { item(it.s("username"), dots("User", it.s("email")), it.s("email"), "users", "user", it.s("id")) } +
+            t.libraries.map { item(asIs(it.s("name")), "Library", it.s("type"), "libraries", "library", it.s("id")) } +
+                t.users.map { item(asIs(it.s("username")), dots("User", it.s("email")), it.s("email"), "users", "user", it.s("id")) } +
                 t.plugins.flatMap { p ->
-                    listOf(item(pluginName(p), "Plugin", p.s("plugin_id"), "plugins", "plugin", p.s("id"))) +
+                    listOf(item(asIs(pluginName(p)), "Plugin", p.s("plugin_id"), "plugins", "plugin", p.s("id"))) +
                         p.list("global_config_schema").map { item(it.s("title").ifEmpty { words(it.s("key")) }, "Plugin " + pluginName(p), it.s("description") + " " + it.s("key"), "plugins settings " + pluginName(p), "pluginconfig", p.s("id"), it.s("key")) }
                 } +
                 t.tasks.map { item(it.s("name"), "Scheduled task", it.s("description") + " " + it.s("key"), "scheduled tasks " + it.s("category"), "task", it.s("key")) } +
-                t.nodes.map { item(it.s("name"), "Stream node", it.s("url"), "stream nodes", "nodes") }
+                t.nodes.map { item(asIs(it.s("name")), "Stream node", it.s("url"), "stream nodes", "nodes") }
         )
     }
 }

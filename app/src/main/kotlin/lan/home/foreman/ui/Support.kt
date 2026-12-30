@@ -1,5 +1,6 @@
 package lan.home.foreman.ui
 
+import lan.home.foreman.tr
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -57,7 +58,7 @@ fun SupportHeart(say: (String) -> Unit, burst: (Offset) -> Unit) {
                 pulse = 1f; busy = false
             }
         }
-    }, Modifier.onGloballyPositioned { center = it.boundsInRoot().center }) { Icon(Icons.Rounded.Favorite, "Support this app", Modifier.size(20.dp).scale(scale), Color.Red) }
+    }, Modifier.onGloballyPositioned { center = it.boundsInRoot().center }) { Icon(Icons.Rounded.Favorite, tr("Support this app"), Modifier.size(20.dp).scale(scale), Color.Red) }
 }
 
 private class Bit(val vx: Float, val vy: Float, val gravity: Float, val size: Float, val angle: Float, val spin: Float, val delay: Float, val life: Float, val color: Color, val shape: Int)

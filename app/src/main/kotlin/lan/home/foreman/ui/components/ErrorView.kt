@@ -1,7 +1,5 @@
 package lan.home.foreman.ui.components
 
-import lan.home.foreman.R as CommonR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +12,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import lan.home.foreman.ui.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -51,7 +49,7 @@ fun ErrorView(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = stringResource(CommonR.string.status_errorGeneric),
+            text = "Something went wrong",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -73,7 +71,7 @@ fun ErrorView(
                 onClick = onRetry,
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text(stringResource(CommonR.string.common_retry))
+                Text("Retry")
             }
         }
 
@@ -81,7 +79,7 @@ fun ErrorView(
             Spacer(modifier = Modifier.height(8.dp))
 
             TextButton(onClick = onBack, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(CommonR.string.common_back))
+                Text("Back")
             }
         }
     }

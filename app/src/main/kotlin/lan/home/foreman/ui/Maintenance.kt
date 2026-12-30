@@ -118,7 +118,7 @@ fun JobsPage() {
                     val g = j.o("progress"); val done = j.b("terminal")
                     Column {
                         SettingsRow(words(j.s("kind")), value = if (done) statusWord(j.s("state")) else if (g.i("total") > 0) "%,d of %,d".format(g.i("current"), g.i("total")) else statusWord(j.s("state")),
-                            description = dots(j.s("library_name").ifEmpty { j.s("source_label") }, ago(j.s("finished_at").ifEmpty { j.s("created_at") }), j.o("failure").s("detail").ifEmpty { j.o("failure").s("title") }),
+                            description = dots(asIs(j.s("library_name")).ifEmpty { j.s("source_label") }, ago(j.s("finished_at").ifEmpty { j.s("created_at") }), j.o("failure").s("detail").ifEmpty { j.o("failure").s("title") }),
                             onClick = if (!j.b("cancelable")) null else ({ app.confirm("Cancel this job?", words(j.s("kind")), "Cancel job") { a -> a.send("POST", "/admin/jobs/${enc(j.s("id"))}/cancel"); l.reload() } }))
                         if (!done && g.i("total") > 0) Bar(g.i("current").toFloat() / g.i("total"), modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), running = true)
                     }
@@ -221,16 +221,59 @@ fun BackupsPage() {
             }
         }
         if (all.isNotEmpty()) item(key = "list") {
-            SettingsSection("Copies", footer = "Tap a copy to delete it.") {
+            SettingsSection("Copies") {
                 all.forEach { x ->
                     val ok = x.s("status") == "complete"
-                    SettingsRow(time(x.s("created_at")), description = dots(words(x.s("kind")), bytes(x.i("size_bytes")), "Silo " + x.s("silo_version"), if (x.b("key_matches")) null else "made with another key"), value = if (ok) null else words(x.s("status")), onClick = {
-                        app.confirm("Delete this backup?", "${time(x.s("created_at"))}, ${bytes(x.i("size_bytes"))}. It cannot be brought back.", "Delete") { a -> a.send("DELETE", "/admin/backups/${enc(x.s("id"))}"); l.reload() }
-                    })
+                    SettingsNavigationRow(time(x.s("created_at")), description = dots(words(x.s("kind")), bytes(x.i("size_bytes")), "Silo " + x.s("silo_version"), if (x.b("key_matches")) null else "made with another key"), value = if (ok) null else words(x.s("status")), onClick = { app.go("backup", x.s("id")) })
                 }
             }
         }
     }
+}
+
+@Composable
+fun BackupPage(id: String) {
+    val here = LocalEntry.current; val app = LocalApp.current; val c = LocalContext.current
+    val l = load { a -> a.json("/admin/backups").list().firstOrNull { it.s("id") == id } ?: throw ApiError(404, "This backup no longer exists.") }
+    val x = l.data; val at = x?.let { instant(it.s("created_at")) }
+    Page(x?.let { time(it.s("created_at")) } ?: "Backup", l) {
+        x ?: return@Page
+        fun save(scope: String, name: String) = app.saveAs(name) { to -> app.act { a -> app.say("Downloading. Keep the app open."); val n = saveBackup(c, a, id, scope, to); app.say("${bytes(n)} saved") } }
+        val day = at?.atZone(java.time.ZoneId.systemDefault())?.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")).orEmpty()
+        item(key = "about") {
+            SettingsSectionCard {
+                SettingsRow("Status", value = if (x.s("status") == "complete") "Done" else words(x.s("status")))
+                SettingsRow("Size", value = bytes(x.i("size_bytes")))
+                SettingsRow("Made", value = words(x.s("kind")), description = "Silo " + x.s("silo_version"))
+                if (!x.b("key_matches")) SettingsRow("Another key", description = "It was made with another secret key, so this server cannot read the passwords in it.")
+            }
+        }
+        if (x.s("status") == "complete") item(key = "download") {
+            SettingsSection("Download to this phone", footer = "A backup holds accounts and settings. Keep the file somewhere safe.") {
+                SettingsNavigationRow("Restore set", description = "Settings, accounts and lists. Another Silo server can take it.", icon = Icons.Outlined.Download, iconTint = SiloAccent.Blue, showChevron = false, onClick = { save("restore-set", "silo-$day-restore-set.tar") })
+                SettingsNavigationRow("Everything", description = "The whole database, as one zip file.", icon = Icons.Outlined.Download, iconTint = SiloAccent.Violet, showChevron = false, onClick = { save("full", "silo-$day-full.zip") })
+            }
+        }
+        item(key = "delete") { SettingsSectionCard { SettingsButtonRow("Delete backup", {
+            app.confirm("Delete this backup?", "${time(x.s("created_at"))}, ${bytes(x.i("size_bytes"))}\nIt cannot be brought back.", "Delete") { a -> a.send("DELETE", "/admin/backups/${enc(id)}"); app.close(here) }
+        }) } }
+    }
+}
+
+/** Writes a backup into the file the user chose, and takes the file away again when that fails. */
+private suspend fun saveBackup(c: android.content.Context, a: Api, id: String, scope: String, to: android.net.Uri): Long {
+    try {
+        val links = a.send("POST", "/admin/backups/${enc(id)}/download-links", obj("scope" to scope)).json.list()
+        if (links.isEmpty()) throw ApiError(0, "The server has nothing to download for this backup.")
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            var n = 0L
+            (c.contentResolver.openOutputStream(to, "wt") ?: throw ApiError(0, "The file could not be written.")).use { file ->
+                if (scope != "full") n = a.download(links[0].s("url"), file)
+                else java.util.zip.ZipOutputStream(file).use { z -> z.setLevel(0); for (x in links) { z.putNextEntry(java.util.zip.ZipEntry(x.s("name"))); n += a.download(x.s("url"), z); z.closeEntry() } }
+            }
+            n
+        }
+    } catch (e: Exception) { runCatching { android.provider.DocumentsContract.deleteDocument(c.contentResolver, to) }; throw e }
 }
 
 @Composable
@@ -243,7 +286,7 @@ fun NodesPage() {
         items(all, key = { it.s("id") }) { x ->
             val base = "/admin/nodes/${enc(x.s("id"))}"
             fun post(what: String, done: String) = app.act(done) { a -> a.send("POST", "$base/$what"); l.reload() }
-            SettingsSection(x.s("name"), footer = x.s("url")) {
+            SettingsSection(asIs(x.s("name")), footer = x.s("url")) {
                 SettingsRow(words(x.s("type")), value = if (!x.b("enabled")) "Off" else if (x.b("healthy")) "Healthy" else "Not reachable", description = dots(count(x.i("active_jobs"), "job"), "%.1f Mbps".format(x.i("egress_kbps") / 1000.0), "checked " + ago(x.s("last_health_check"))))
                 SettingsSwitchRow("Enabled", x.b("enabled"), { on -> app.act { a -> a.guarded("PUT", base, obj("enabled" to on)); l.reload() } }, enabled = "enabled" !in x.strings("env_managed"))
                 SettingsNavigationRow("Check now", showChevron = false, onClick = { app.act { a -> val r = a.send("POST", "$base/check").json; app.say(if (r.b("healthy")) "The node answers" else "The node does not answer"); l.reload() } })
@@ -263,7 +306,7 @@ fun ApiKeysPage() {
         item(key = "list") {
             SettingsSection(null, footer = "A key can do what its account can do. Tap a key to revoke it.") {
                 all.forEach { k ->
-                    SettingsRow(k.s("label").ifEmpty { k.s("key_prefix") }, description = dots(k.s("key_prefix") + "…", k.s("username"), if (k.s("last_used_at").isEmpty()) "never used" else "used " + ago(k.s("last_used_at"))), value = if (k.s("rate_tier") == "elevated") "Elevated" else null, onClick = {
+                    SettingsRow(asIs(k.s("label")).ifEmpty { k.s("key_prefix") }, description = dots(k.s("key_prefix") + "…", k.s("username"), if (k.s("last_used_at").isEmpty()) "never used" else "used " + ago(k.s("last_used_at"))), value = if (k.s("rate_tier") == "elevated") "Elevated" else null, onClick = {
                         app.confirm("Revoke this key?", "“${k.s("label")}” stops working at once in everything that uses it" + (if (app.api!!.session.access.startsWith(k.s("key_prefix").trimEnd('.', '…', '*')) && k.s("key_prefix").length > 3) ". This app is signed in with it." else "."), "Revoke") { a -> a.guarded("DELETE", "/admin/api-keys/${enc(k.s("id"))}"); l.reload() }
                     })
                 }

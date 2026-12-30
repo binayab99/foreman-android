@@ -19,7 +19,7 @@
       "key": "branding.login_subtitle",
       "label": "Sign-in subtitle",
       "type": "text",
-      "desc": "Shown under the server name on the sign-in page. Sign in with an existing account."
+      "desc": "Shown under the server name on the sign-in page."
      }
     ]
    },
@@ -93,7 +93,7 @@
       "adv": true
      }
     ],
-    "footer": "Let devices connect directly to this server over UDP. The UDP port is set by {variable} and can’t be changed here."
+    "footer": "Let devices connect directly to this server over UDP. The UDP port is set on the server and can’t be changed here."
    },
    {
     "title": "Redis",
@@ -750,13 +750,13 @@
       "key": "playback.transcode_dir",
       "label": "Transcode directory",
       "type": "text",
-      "desc": "Use fast local storage with room to spare. Leave blank to use ."
+      "desc": "Use fast local storage with room to spare. Leave blank to use the default."
      },
      {
       "key": "playback.ffmpeg_path",
       "label": "FFmpeg path",
       "type": "text",
-      "desc": "Leave blank to use jellyfin-ffmpeg at  when it is installed, then ffmpeg on PATH. macOS tries Homebrew's ffmpeg-full first.",
+      "desc": "Leave blank to use jellyfin-ffmpeg when it is installed, then ffmpeg on PATH. macOS tries Homebrew's ffmpeg-full first.",
       "adv": true
      },
      {
@@ -1855,7 +1855,7 @@
       "key": "artwork.local_path",
       "label": "Local storage path",
       "type": "text",
-      "desc": "Used when Local disk is selected. Mount this path as a volume in Docker. /catalog-seeds/my-catalog.json.gz"
+      "desc": "Used when Local disk is selected. Mount this path as a volume in Docker."
      },
      {
       "key": "metadata.cache_images",
@@ -2090,7 +2090,7 @@
       "key": "server.log_quiet",
       "label": "Muted log prefixes",
       "type": "text",
-      "desc": "Comma-separated prefixes for log lines to drop from console and container output. metadata, scanner",
+      "desc": "Comma-separated prefixes for log lines to drop from console and container output, for example metadata, scanner",
       "adv": true
      }
     ]

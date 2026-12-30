@@ -1,7 +1,5 @@
 package lan.home.foreman.ui.components
 
-import lan.home.foreman.R as CommonR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.Button
@@ -25,7 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.Text
+import lan.home.foreman.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -220,7 +218,7 @@ fun SiloConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    dismissLabel: String = stringResource(CommonR.string.common_cancel),
+    dismissLabel: String = "Cancel",
     destructive: Boolean = true,
     confirmEnabled: Boolean = true,
     icon: ImageVector? = null,
