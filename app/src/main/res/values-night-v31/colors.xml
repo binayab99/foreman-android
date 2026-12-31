@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wallauto_page">@android:color/system_neutral1_900</color>
+    <color name="wallauto_bg">@android:color/system_neutral1_900</color>
+    <color name="wallauto_cell">@android:color/system_accent1_700</color>
+    <color name="wallauto_text">@android:color/system_neutral1_50</color>
+    <color name="wallauto_quiet">@android:color/system_neutral2_200</color>
+    <color name="wallauto_mint">#79D9C5</color>
+    <color name="wallauto_amber">#FFBE78</color>
+    <color name="wallauto_red">#FFB4AB</color>
+    <color name="wallauto_off">#9696A0</color>
+</resources>

@@ -47,6 +47,12 @@ class NewsTest {
 
     @Test fun locking() { assertTrue(locksAfter(true, 60, 60_000)); assertFalse(locksAfter(true, 60, 59_000)); assertTrue(locksAfter(true, 0, 0)); assertFalse(locksAfter(false, 0, 99_000)) }
 
+    @Test fun shades() {
+        assertEquals(Shade.Dark, Shade.of("dark", false)); assertEquals(Shade.Light, Shade.of("light", false)); assertEquals(Shade.Auto, Shade.of("", false))
+        assertEquals(Shade.Walldark, Shade.of("dark", true)); assertEquals(Shade.Walllight, Shade.of("light", true)); assertEquals(Shade.Wallauto, Shade.of("", true))
+        for (f in listOf<(Shade) -> Int>({ it.style }, { it.bg }, { it.cell }, { it.text }, { it.quiet }, { it.mint }, { it.off })) assertEquals(6, Shade.entries.map(f).toSet().size)
+    }
+
     @Test fun widgetLine() {
         val s = Saved("1", "", "demo", Addresses.of(DEMO_SERVER, "demo"), demoSession())
         assertEquals("Running", Widget.line(s, obj("up" to true)).second); assertEquals("Restart needed", Widget.line(s, obj("up" to true, "restart" to true)).second)

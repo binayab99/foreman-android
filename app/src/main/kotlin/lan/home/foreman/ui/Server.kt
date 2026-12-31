@@ -186,6 +186,7 @@ fun AboutPage() = Page("About") {
             link("Source code", REPO)
             link("Privacy policy", "$PAGES/privacy.html")
             SettingsProse("The colours and the settings components come from the official Silo Android app (github.com/Silo-Server/silo-android), and the names, explanations and many translations of the settings from the Silo web interface. Both are free software under the GNU Affero General Public License, version 3, and so is this app.", title = "Credits and licence")
+            SettingsProse("The font is Roboto Flex, by The Roboto Flex Project Authors, under the SIL Open Font License 1.1.")
         }
     }
 }

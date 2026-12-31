@@ -1,11 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="canvas">#060608</color>
     <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/canvas</item>
-        <item name="android:colorBackground">@color/canvas</item>
+        <item name="android:windowBackground">@color/dark_page</item>
+        <item name="android:colorBackground">@color/dark_page</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <!-- The opening screen of the other choices. Android remembers the one the app asked for last. -->
+    <style name="AppTheme.light">
+        <item name="android:windowBackground">@color/light_page</item>
+        <item name="android:colorBackground">@color/light_page</item>
+    </style>
+    <style name="AppTheme.auto">
+        <item name="android:windowBackground">@color/auto_page</item>
+        <item name="android:colorBackground">@color/auto_page</item>
+    </style>
+    <style name="AppTheme.walldark">
+        <item name="android:windowBackground">@color/walldark_page</item>
+        <item name="android:colorBackground">@color/walldark_page</item>
+    </style>
+    <style name="AppTheme.walllight">
+        <item name="android:windowBackground">@color/walllight_page</item>
+        <item name="android:colorBackground">@color/walllight_page</item>
+    </style>
+    <style name="AppTheme.wallauto">
+        <item name="android:windowBackground">@color/wallauto_page</item>
+        <item name="android:colorBackground">@color/wallauto_page</item>
     </style>
     <color name="icon_bg">#16181F</color>
 </resources>

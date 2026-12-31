@@ -32,8 +32,9 @@ fun AppSettingsPage() {
         item(key = "look") {
             SettingsSection("Appearance", footer = if (wallpaperColors) "Wallpaper colors replace Silo's blue. Green, orange and red keep their meaning." else null) {
                 val kinds = listOf("" to "Same as the phone", "light" to "Light", "dark" to "Dark"); val at = kinds.indexOfFirst { it.first == p.theme }.coerceAtLeast(0)
-                SettingsIndexedDropdownRow("Theme", kinds[at].second, kinds.map { it.second }, at, { p.theme(kinds[it].first) }, icon = Icons.Outlined.DarkMode)
-                if (wallpaperColors) SettingsSwitchRow("Use wallpaper colors", p.wallpaper, { p.wallpaper(it) }, icon = Icons.Outlined.Palette)
+                fun shown() { app.screen?.let { Shade.opening(it, p) }; Widget.show(c) }
+                SettingsIndexedDropdownRow("Theme", kinds[at].second, kinds.map { it.second }, at, { p.theme(kinds[it].first); shown() }, icon = Icons.Outlined.DarkMode)
+                if (wallpaperColors) SettingsSwitchRow("Use wallpaper colors", p.wallpaper, { p.wallpaper(it); shown() }, icon = Icons.Outlined.Palette)
             }
         }
         item(key = "lang") {

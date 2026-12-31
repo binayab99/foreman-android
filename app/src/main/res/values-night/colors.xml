@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="auto_page">#060608</color>
+    <color name="auto_bg">#F2141417</color>
+    <color name="auto_cell">#2C2C33</color>
+    <color name="auto_text">#EDEDED</color>
+    <color name="auto_quiet">#B0B0B8</color>
+    <color name="auto_mint">#79D9C5</color>
+    <color name="auto_amber">#FFBE78</color>
+    <color name="auto_red">#FFB4AB</color>
+    <color name="auto_off">#9696A0</color>
+</resources>

@@ -24,13 +24,16 @@ class MainActivity : ComponentActivity() {
     private val allow = registerForActivityResult(ActivityResultContracts.RequestPermission()) { app.allowed(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app = Hub.app(this)
+        // Before the window exists, so that nothing dark flashes between the opening screen and the first page.
+        setTheme(Shade.of(app.prefs).style)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
-        app = Hub.app(this)
         app.screen = this
         app.pickFile = { file.launch(it) }; app.askToTell = { if (Build.VERSION.SDK_INT >= 33) allow.launch(android.Manifest.permission.POST_NOTIFICATIONS) else app.allowed(Watch.mayTell(this)) }
         if (savedInstanceState == null) follow(intent)
         Watch.shortcuts(this); Watch.arrange(this)
+        Shade.opening(this, app.prefs); Shade.close(this)
         setContent {
             SiloTheme(app.prefs) {
                 // What was typed on a page survives the lock.
