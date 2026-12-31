@@ -25,6 +25,8 @@ import org.json.JSONObject
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.res.painterResource
@@ -56,7 +58,14 @@ private fun SignInForm(app: App, last: Saved?) {
             scope.launch {
                 try { val (session, identity) = connect(server, app.servers, mode == 1, user.trim(), secret); app.signIn(session, session.server, identity, label) }
                 catch (e: CancellationException) { throw e }
-                catch (e: Exception) { error = if (e is ApiError && e.ours && e.code == 401) (if (mode == 1) "The server does not accept this API key." else "Wrong username or password.") else explain(e) }
+                catch (e: Exception) {
+                    error = when {
+                        e !is ApiError || !e.ours -> explain(e)
+                        e.code == 401 -> if (mode == 1) "The server does not accept this API key." else "Wrong username or password."
+                        e.code == 403 && mode == 1 -> "This API key has no administrator access."
+                        else -> explain(e)
+                    }
+                }
                 finally { busy = false }
             }
         }
@@ -79,7 +88,11 @@ private fun SignInForm(app: App, last: Saved?) {
                 SiloTextField(label, { label = it }, "Name (optional)")
                 if (mode == 0) SiloTextField(user, { user = it }, "Username or email", keyboardType = KeyboardType.Email)
                 SiloTextField(secret, { secret = it }, if (mode == 0) "Password" else "API key", isSecure = true, imeAction = ImeAction.Go, onImeAction = go)
-                error?.let { AuthErrorBanner(it) }
+                error?.let {
+                    val spot = remember { BringIntoViewRequester() }
+                    LaunchedEffect(it) { withFrameNanos {}; spot.bringIntoView() } // It may appear behind the keyboard.
+                    AuthErrorBanner(it, Modifier.bringIntoViewRequester(spot))
+                }
                 SiloButton("Sign in", go, Modifier.fillMaxWidth(), isLoading = busy, enabled = asDemo || server.isNotBlank() && secret.isNotEmpty() && (mode == 1 || user.isNotBlank()))
                 if (app.adding) TextButton(cancel, ButtonDefaults.shapes(), enabled = !busy) { Text("Cancel") }
                 val known = runCatching { app.servers.known(cleanServer(server), "") }.getOrNull()

@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -558,6 +559,7 @@ fun SettingsSearchField(
     modifier: Modifier = Modifier,
     placeholder: String = "Search",
 ) {
+    val label = lan.home.foreman.tr(placeholder)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -580,6 +582,7 @@ fun SettingsSearchField(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyLarge,
                     color = TheatreGlassColors.SecondaryText,
+                    modifier = Modifier.clearAndSetSemantics {}, // The field itself carries this text as its label.
                 )
             }
             BasicTextField(
@@ -593,7 +596,7 @@ fun SettingsSearchField(
                     autoCorrectEnabled = false,
                     imeAction = ImeAction.Search,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
         }
         if (query.isNotEmpty()) {
