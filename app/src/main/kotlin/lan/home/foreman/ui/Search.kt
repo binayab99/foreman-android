@@ -86,6 +86,8 @@ val spots = listOf(
     Spot("Path rules of a source", "Autoscan", "rewrite folder mapping", "autoscan"),
     Spot("Move a user to another group", "Access groups", "member change", "groups"),
     Spot("Limits of a group", "Access groups", "streams transcodes profiles bitrate quality 4k", "groups"),
+    Spot("Theme", "App settings", "appearance light dark mode night day black white", "appsettings"),
+    Spot("Wallpaper colors", "App settings", "dynamic material you theme colour", "appsettings"),
     Spot("Notifications", "App settings", "alerts notify server down failed push", "appsettings"),
     Spot("App lock", "App settings", "fingerprint face pin biometric security password", "appsettings"),
     Spot("Language", "App settings", "translation german spanish french deutsch espanol francais english", "appsettings"),

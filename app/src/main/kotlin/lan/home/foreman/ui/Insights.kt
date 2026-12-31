@@ -82,18 +82,18 @@ private fun LazyListScope.activity(j: JSONObject) {
     val unit = j.s("bucket_unit")
     item(key = "sum") {
         SettingsSection("Summary") {
-            SettingsRow("Plays", value = "%,d".format(s.i("plays")))
-            SettingsRow("Watch time", value = hours(s.i("watch_seconds")))
-            SettingsRow("Accounts", value = "%,d".format(s.i("unique_accounts")))
-            SettingsRow("Most at once", value = count(s.i("peak_concurrent_streams"), "stream"), description = time(s.s("peak_concurrent_at")).ifEmpty { null })
-            SettingsRow("Watched to the end", value = percent(s.d("completion_rate")))
+            Stat("Plays", value = "%,d".format(s.i("plays")))
+            Stat("Watch time", value = hours(s.i("watch_seconds")))
+            Stat("Accounts", value = "%,d".format(s.i("unique_accounts")))
+            Stat("Most at once", value = count(s.i("peak_concurrent_streams"), "stream"), description = time(s.s("peak_concurrent_at")).ifEmpty { null })
+            Stat("Watched to the end", value = percent(s.d("completion_rate")))
         }
     }
     item(key = "plays") {
         SettingsSection("Plays", footer = "Tap a column to read it.") {
             Columns(j.list("buckets").map { b -> Bucket(day(b.s("label_date"), unit), listOf(b.d("direct"), b.d("remux"), b.d("transcode"))) }, listOf("Direct play", "Repackaged", "Transcoded")) { "%,.0f".format(it) }
             val all = maxOf(1, s.i("direct_plays") + s.i("remux_plays") + s.i("transcode_plays"))
-            listOf("direct", "remux", "transcode").forEach { k -> SettingsRow(named(k), value = "%,d (%s)".format(s.i(k + "_plays"), percent(s.d(k + "_plays") / all))) }
+            listOf("direct", "remux", "transcode").forEach { k -> Stat(named(k), value = "%,d (%s)".format(s.i(k + "_plays"), percent(s.d(k + "_plays") / all))) }
         }
     }
     val heat = j.list("heatmap").associate { (it.i("day_of_week").toInt() to it.i("hour").toInt()) to it.i("plays") }.filterValues { it > 0 }
@@ -120,10 +120,10 @@ private fun LazyListScope.library(j: JSONObject) {
     val s = j.o("summary"); if (s.i("titles") == 0L) return nothing()
     item(key = "sum") {
         SettingsSection("Summary") {
-            SettingsRow("Titles played", value = "%,d of %,d".format(s.i("played_titles"), s.i("titles")))
-            SettingsRow("Never started", value = "%,d".format(s.i("never_started")))
-            SettingsRow("Added", value = "%,d".format(s.i("added_titles")), description = count(s.i("added_played"), "of them played", "of them played"))
-            if (!s.isNull("median_days_to_first_play")) SettingsRow("Until the first play", value = "%.1f d".format(s.d("median_days_to_first_play")), description = "Half of the new titles are played sooner.")
+            Stat("Titles played", value = "%,d of %,d".format(s.i("played_titles"), s.i("titles")))
+            Stat("Never started", value = "%,d".format(s.i("never_started")))
+            Stat("Added", value = "%,d".format(s.i("added_titles")), description = count(s.i("added_played"), "of them played", "of them played"))
+            if (!s.isNull("median_days_to_first_play")) Stat("Until the first play", value = "%.1f d".format(s.d("median_days_to_first_play")), description = "Half of the new titles are played sooner.")
         }
     }
     item(key = "libs") { SettingsSection("Played share") { j.list("libraries").forEach { x -> val p = x.d("played_titles") / maxOf(1, x.i("titles")); Ranked(asIs(x.s("name")), percent(p), p.toFloat(), "%,d of %,d".format(x.i("played_titles"), x.i("titles"))) } } }
@@ -137,9 +137,9 @@ private fun LazyListScope.players(j: JSONObject) {
     val s = j.o("summary"); if (s.i("total_sessions") == 0L) return nothing()
     item(key = "sum") {
         SettingsSection("Summary") {
-            SettingsRow("Sessions", value = "%,d".format(s.i("total_sessions")))
-            listOf("direct", "remux", "transcode").forEach { SettingsRow(named(it), value = "%,d".format(s.i(it + "_sessions"))) }
-            if (s.i("transcode_sessions") > 0) SettingsRow("Transcoded on the graphics chip", value = "%,d".format(s.i("hw_transcode_sessions")))
+            Stat("Sessions", value = "%,d".format(s.i("total_sessions")))
+            listOf("direct", "remux", "transcode").forEach { Stat(named(it), value = "%,d".format(s.i(it + "_sessions"))) }
+            if (s.i("transcode_sessions") > 0) Stat("Transcoded on the graphics chip", value = "%,d".format(s.i("hw_transcode_sessions")))
         }
     }
     ranking("Players", j.list("matrix").take(20), { it.s("client_name") }, { it.d("total_sessions") }, { count(it.i("total_sessions"), "session") }) { x -> dots(words(x.s("device_platform")), percent(x.d("direct_rate")) + " direct") }
@@ -151,12 +151,12 @@ private fun LazyListScope.bandwidth(j: JSONObject) {
     val s = j.o("summary"); if (s.i("total_egress_bytes") == 0L) return nothing()
     item(key = "sum") {
         SettingsSection("Summary") {
-            SettingsRow("Sent", value = bytes(s.i("total_egress_bytes")))
-            SettingsRow("Average per day", value = bytes(s.i("avg_daily_bytes")))
-            SettingsRow("Highest speed", value = "%.1f Mbps".format(s.i("peak_egress_kbps") / 1000.0), description = time(s.s("peak_egress_at")).ifEmpty { null })
-            SettingsRow("Downloads", value = bytes(s.i("download_egress_bytes")))
-            SettingsRow("Sessions at home", value = "%,d".format(s.i("local_sessions")))
-            SettingsRow("Sessions away from home", value = "%,d".format(s.i("remote_sessions")))
+            Stat("Sent", value = bytes(s.i("total_egress_bytes")))
+            Stat("Average per day", value = bytes(s.i("avg_daily_bytes")))
+            Stat("Highest speed", value = "%.1f Mbps".format(s.i("peak_egress_kbps") / 1000.0), description = time(s.s("peak_egress_at")).ifEmpty { null })
+            Stat("Downloads", value = bytes(s.i("download_egress_bytes")))
+            Stat("Sessions at home", value = "%,d".format(s.i("local_sessions")))
+            Stat("Sessions away from home", value = "%,d".format(s.i("remote_sessions")))
         }
     }
     val points = j.list("points")
@@ -172,8 +172,8 @@ private fun LazyListScope.problems(j: JSONObject) {
     if (list.isEmpty() && refused.isEmpty()) return empty("No problems", "Nothing went wrong in this period.", Icons.Outlined.CheckCircle)
     item(key = "sum") {
         SettingsSection("Summary") {
-            listOf("failed_start" to "failed_starts", "ended_before_picture" to "ended_before_picture", "heavy_buffering" to "heavy_buffering").forEach { (n, k) -> SettingsRow(named(n), value = "%,d".format(t.i(k))) }
-            SettingsRow("Refused by the server", value = "%,d".format(r.i("fault") + r.i("not_supported") + r.i("policy")))
+            listOf("failed_start" to "failed_starts", "ended_before_picture" to "ended_before_picture", "heavy_buffering" to "heavy_buffering").forEach { (n, k) -> Stat(named(n), value = "%,d".format(t.i(k))) }
+            Stat("Refused by the server", value = "%,d".format(r.i("fault") + r.i("not_supported") + r.i("policy")))
         }
     }
     ranking("By player", j.list("groups").take(10), { it.s("key").ifEmpty { "Unknown" } }, { bad(it) }, { count(bad(it).toLong(), "problem") }) { count(it.i("sessions"), "session") }
@@ -193,10 +193,10 @@ private fun LazyListScope.ai(j: JSONObject) {
     val s = j.o("summary"); if (s.i("requests") == 0L) return nothing()
     item(key = "sum") {
         SettingsSection("Summary") {
-            SettingsRow("Requests to the model", value = "%,d".format(s.i("requests")))
-            SettingsRow("Tokens read", value = "%,d".format(s.i("input_tokens")))
-            SettingsRow("Tokens written", value = "%,d".format(s.i("output_tokens")))
-            if (s.d("audio_seconds") > 0) SettingsRow("Audio transcribed", value = hours(s.d("audio_seconds").toLong()))
+            Stat("Requests to the model", value = "%,d".format(s.i("requests")))
+            Stat("Tokens read", value = "%,d".format(s.i("input_tokens")))
+            Stat("Tokens written", value = "%,d".format(s.i("output_tokens")))
+            if (s.d("audio_seconds") > 0) Stat("Audio transcribed", value = hours(s.d("audio_seconds").toLong()))
         }
     }
     val p = j.list("points")

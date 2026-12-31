@@ -10,7 +10,7 @@ import java.io.File
 class SearchTest {
     private val icon = androidx.compose.ui.graphics.vector.ImageVector.Builder("x", androidx.compose.ui.unit.Dp(1f), androidx.compose.ui.unit.Dp(1f), 1f, 1f).build()
     private val catalog = JSONArray(File("src/main/assets/settings.json").readText()).objects().map { p ->
-        SettingPage(p.s("id"), p.s("title"), p.s("subtitle"), icon, androidx.compose.ui.graphics.Color.Red, p.list("groups").map { g ->
+        SettingPage(p.s("id"), p.s("title"), p.s("subtitle"), icon, lan.home.foreman.ui.theme.Accent.Blue, p.list("groups").map { g ->
             SettingGroup(g.s("title"), null, g.list("fields").map { f ->
                 SettingField(f.s("key"), f.s("label"), f.s("type"), f.s("desc"), f.s("unit"), 1.0, f.optJSONArray("options")?.let { a -> (0 until a.length()).map { a.getJSONArray(it).run { getString(0) to getString(1) } } }.orEmpty(), f.b("adv"))
             })

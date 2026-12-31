@@ -70,10 +70,10 @@ fun ServerPage() {
         }
         item(key = "content") {
             SettingsSection("Content") {
-                SettingsRow("Titles", value = "%,d".format(stats.i("total_items")))
-                SettingsRow("Files", value = "%,d".format(stats.i("total_files")))
-                SettingsRow("Size", value = bytes(stats.i("total_storage_bytes")))
-                SettingsRow("Accounts", value = "%,d".format(stats.i("total_users")))
+                Stat("Titles", value = "%,d".format(stats.i("total_items")))
+                Stat("Files", value = "%,d".format(stats.i("total_files")))
+                Stat("Size", value = bytes(stats.i("total_storage_bytes")))
+                Stat("Accounts", value = "%,d".format(stats.i("total_users")))
             }
         }
         item(key = "do") {

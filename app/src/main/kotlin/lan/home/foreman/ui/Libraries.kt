@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import lan.home.foreman.*
 import lan.home.foreman.ui.components.*
@@ -145,7 +146,7 @@ fun FolderPage(library: String, start: String) {
         if (j.o("page").b("has_more")) j.put("items", org.json.JSONArray(a.all(at))) else j
     }
     Page("Choose a folder", l, bottom = {
-        Surface(color = SiloSurfaceContainerHigh) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Small(path)
                 SiloButton("Use this folder", {
@@ -196,8 +197,8 @@ fun ProvidersPage(id: String, name: String) {
                 SettingsSection(if (shown.size > 1 || level.isNotEmpty()) words(level) else null) {
                     entries.forEachIndexed { n, e ->
                         SettingsRow(e.s("provider_slug").ifEmpty { e.s("capability_id") }, description = if (e.b("local")) "Files next to the video" else null) {
-                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n - 1, removeAt(n)) } } }, enabled = n > 0) { Icon(Icons.Outlined.KeyboardArrowUp, tr("Move ${e.s("provider_slug")} up")) }
-                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n + 1, removeAt(n)) } } }, enabled = n < entries.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, tr("Move ${e.s("provider_slug")} down")) }
+                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n - 1, removeAt(n)) } } }, IconButtonDefaults.shapes(), enabled = n > 0) { Icon(Icons.Outlined.KeyboardArrowUp, tr("Move ${e.s("provider_slug")} up")) }
+                            IconButton({ edit(at) { x -> x.toMutableList().apply { add(n + 1, removeAt(n)) } } }, IconButtonDefaults.shapes(), enabled = n < entries.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, tr("Move ${e.s("provider_slug")} down")) }
                             SettingsSwitch(e.b("enabled"), { on -> edit(at) { x -> x.mapIndexed { k, y -> if (k == n) J(y.toString()).put("enabled", on) else y } } })
                         }
                     }
@@ -215,13 +216,14 @@ fun SaveBar(count: Int, text: String, onDiscard: () -> Unit, onSave: () -> Unit)
     if (count > 0) shown = text
     AnimatedVisibility(count > 0, enter = slideInVertically(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec()), exit = slideOutVertically(motion.fastSpatialSpec()) { it } + fadeOut(motion.fastEffectsSpec())) {
         Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-            Surface(Modifier.widthIn(max = 560.dp), shape = RoundedCornerShape(36.dp), color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shadowElevation = 6.dp) {
-                Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 10.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(shown, style = SettingsTextStyles.rowDescription, modifier = Modifier.weight(1f))
-                    TextButton(onDiscard, ButtonDefaults.shapes(), enabled = count > 0 && app.working == 0, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer)) { Text("Discard") }
-                    Spacer(Modifier.width(4.dp))
-                    Button(onSave, ButtonDefaults.shapes(), enabled = count > 0 && app.working == 0) { Text("Save") }
-                }
+            // It would take all the height it can get, so it is told how much it needs.
+            HorizontalFloatingToolbar(expanded = true, Modifier.widthIn(max = 560.dp).height(64.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)), colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(), contentPadding = PaddingValues(start = 20.dp, end = 8.dp)) {
+                // With large letters only the buttons fit; the changed rows are marked anyway.
+                if (LocalDensity.current.fontScale > 1.3f) Spacer(Modifier.weight(1f))
+                else Text(shown, style = SettingsTextStyles.rowDescription, modifier = Modifier.weight(1f).align(Alignment.CenterVertically))
+                TextButton(onDiscard, ButtonDefaults.shapes(), Modifier.align(Alignment.CenterVertically), enabled = count > 0 && app.working == 0, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer)) { Text("Discard") }
+                Spacer(Modifier.width(4.dp))
+                Button(onSave, ButtonDefaults.shapes(), Modifier.align(Alignment.CenterVertically), enabled = count > 0 && app.working == 0) { Text("Save") }
             }
         }
     }

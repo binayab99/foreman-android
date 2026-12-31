@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) follow(intent)
         Watch.shortcuts(this); Watch.arrange(this)
         setContent {
-            SiloTheme {
+            SiloTheme(app.prefs) {
                 // What was typed on a page survives the lock.
                 val pages = rememberSaveableStateHolder()
                 if (app.locked) LockScreen(::unlock) else pages.SaveableStateProvider("pages") { Root(app) }

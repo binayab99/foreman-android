@@ -24,9 +24,12 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** One colour per way of playing, the same on every chart. Checked for colour blindness on the cards' background. */
+/** One colour per way of playing, the same on every chart. Checked for colour blindness on the cards of both themes. */
 val seriesColors = listOf(Color(0xFF3987E5), Color(0xFF199E70), Color(0xFFC98500))
-private val Track = Color(0xFF2C2C33)
+private val Track get() = Palette.scheme.surfaceContainerHighest
+/** From few to many: away from the card's own colour, so towards white at night and towards dark by day. */
+private val Few get() = Palette.pick(0xFF184F95, 0xFFB7D3F6)
+private val Many get() = Palette.pick(0xFFB7D3F6, 0xFF184F95)
 
 class Bucket(val label: String, val parts: List<Double>) { val total get() = parts.sum() }
 
@@ -37,7 +40,7 @@ fun Columns(buckets: List<Bucket>, names: List<String>, value: (Double) -> Strin
     val top = buckets.maxOfOrNull { it.total } ?: 0.0
     val shown = buckets.getOrNull(at) ?: buckets.maxByOrNull { it.total } ?: return
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text((if (at < 0) tr("Highest") + ": " else "") + shown.label + ", " + value(shown.total), style = SettingsTextStyles.rowLabel)
+        Text((if (at < 0) tr("Highest") + ": " else "") + shown.label + ", " + value(shown.total), style = SettingsTextStyles.number)
         Canvas(Modifier.fillMaxWidth().height(150.dp).semantics { contentDescription = tr("Highest") + ": " + shown.label + ", " + value(shown.total) }
             .pointerInput(buckets) { detectTapGestures { p -> at = (p.x / (size.width / buckets.size.toFloat())).toInt().coerceIn(0, buckets.lastIndex).let { if (it == at) -1 else it } } }) {
             val step = size.width / buckets.size; val gap = if (step > 6.dp.toPx()) 2.dp.toPx() else step * 0.2f
@@ -56,7 +59,7 @@ fun Columns(buckets: List<Bucket>, names: List<String>, value: (Double) -> Strin
                     y -= h
                 }
             }
-            drawLine(Color(0xFF6B6B75), Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            drawLine(Palette.scheme.outline, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Small(buckets.first().label, SiloSecondaryText); if (buckets.size > 1) Small(buckets.last().label, SiloSecondaryText) }
         if (names.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -76,7 +79,7 @@ fun Heat(values: Map<Pair<Int, Int>, Long>) {
     val (d, h) = at ?: top.key
     val line = (if (at == null) tr("Highest") + ": " else "") + "${days[d]}, %02d:00, ".format(h) + tr(lan.home.foreman.count(values[d to h] ?: 0, "play"))
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(line, style = SettingsTextStyles.rowLabel)
+        Text(line, style = SettingsTextStyles.number)
         Row {
             Column(Modifier.width(40.dp)) { (1..7).forEach { n -> Box(Modifier.height(20.dp), contentAlignment = Alignment.CenterStart) { androidx.compose.material3.Text(days[n % 7], style = SettingsTextStyles.badge, color = SiloSecondaryText, maxLines = 1, overflow = TextOverflow.Clip) } } }
             Canvas(Modifier.weight(1f).height(140.dp).semantics { contentDescription = line }.pointerInput(values) {
@@ -86,8 +89,8 @@ fun Heat(values: Map<Pair<Int, Int>, Long>) {
                 for (row in 0..6) for (x in 0..23) {
                     val key = (row + 1) % 7 to x; val v = values[key] ?: 0
                     val pos = Offset(x * w + g, row * hgt + g); val s = Size(w - 2 * g, hgt - 2 * g)
-                    drawRoundRect(if (v == 0L) Track else lerp(Color(0xFF184F95), Color(0xFFB7D3F6), v.toFloat() / top.value), pos, s, CornerRadius(2.dp.toPx()))
-                    if (at == key) drawRoundRect(Color.White, pos, s, CornerRadius(2.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+                    drawRoundRect(if (v == 0L) Track else lerp(Few, Many, v.toFloat() / top.value), pos, s, CornerRadius(2.dp.toPx()))
+                    if (at == key) drawRoundRect(Palette.scheme.onSurface, pos, s, CornerRadius(2.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
                 }
             }
         }
@@ -101,7 +104,7 @@ fun Ranked(name: String, value: String, part: Float, detail: String? = null) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(name, Modifier.weight(1f), style = SettingsTextStyles.rowLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.width(12.dp)); Text(value, style = SettingsTextStyles.rowDescription, color = SiloSecondaryText)
+            Spacer(Modifier.width(12.dp)); Text(value, style = SettingsTextStyles.number)
         }
         Box(Modifier.fillMaxWidth().height(6.dp).background(Track, CircleShape)) { Box(Modifier.fillMaxWidth(part.coerceIn(0f, 1f)).height(6.dp).background(seriesColors[0], CircleShape)) }
         if (!detail.isNullOrBlank()) Small(detail, SiloSecondaryText)

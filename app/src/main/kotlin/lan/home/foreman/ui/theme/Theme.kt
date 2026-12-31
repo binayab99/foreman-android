@@ -1,79 +1,40 @@
 package lan.home.foreman.ui.theme
 
-import androidx.compose.material3.darkColorScheme
+import android.app.Activity
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
-import lan.home.foreman.ui.components.MenuPressHost
-import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.MaterialExpressiveTheme
+import lan.home.foreman.Prefs
 
-// iOS pins .preferredColorScheme(.dark) in ContentView.swift, so Android matches by
-// always emitting the Plezy OLED scheme regardless of system or preference toggles.
-private val SiloDarkColorScheme = darkColorScheme(
-    primary = SiloAccent.Blue,
-    onPrimary = Color(0xFF08305F),
-    primaryContainer = Color(0xFF1D3859),
-    onPrimaryContainer = Color(0xFFD6E6FF),
-    secondary = Color(0xFFBCC7DB),
-    onSecondary = Color(0xFF263141),
-    secondaryContainer = Color(0xFF333F52),
-    onSecondaryContainer = Color(0xFFDAE4F8),
-    tertiary = SiloAccent.Violet,
-    onTertiary = Color(0xFF38205F),
-    tertiaryContainer = Color(0xFF44336A),
-    onTertiaryContainer = Color(0xFFEADDFF),
-    error = SiloAccent.Red,
-    onError = Color(0xFF690005),
-    errorContainer = ErrorRedContainer,
-    onErrorContainer = OnErrorContainer,
-    background = SiloPageBackground,
-    onBackground = SiloOnSurface,
-    surface = SiloSurface,
-    onSurface = SiloOnSurface,
-    surfaceVariant = SiloSurfaceVariant,
-    onSurfaceVariant = SiloSecondaryText,
-    // `darkColorScheme` leaves the container ladder on M3's purple-tinted
-    // baseline, so anything reaching for `surfaceContainer*` used to land off
-    // the Silo palette entirely (the cast bars did, and the settings cards
-    // avoided the roles by borrowing `primaryContainer`). Populated so the
-    // roles mean what they say.
-    surfaceContainerLowest = SiloSurfaceContainerLowest,
-    surfaceContainerLow = SiloSurfaceContainerLow,
-    surfaceContainer = SiloSurfaceContainer,
-    surfaceContainerHigh = SiloSurfaceContainerHigh,
-    surfaceContainerHighest = SiloSurfaceContainerHighest,
-    surfaceDim = SiloSurfaceDim,
-    surfaceBright = SiloSurfaceBright,
-    outline = SiloOutline,
-    outlineVariant = SiloOutline,
-    inverseSurface = SiloOnSurface,
-    inverseOnSurface = SiloBackground,
-    inversePrimary = SiloBackground,
-    scrim = SiloOverlay,
-    surfaceTint = Color.Transparent,
-)
+/** Android offers the wallpaper's colours from version 12 on. */
+val wallpaperColors = Build.VERSION.SDK_INT >= 31
 
 @Composable
-fun SiloTheme(
-    content: @Composable () -> Unit,
-) {
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
-        }
+fun SiloTheme(prefs: Prefs, content: @Composable () -> Unit) {
+    val context = LocalContext.current; val view = LocalView.current
+    val light = when (prefs.theme) { "light" -> true; "dark" -> false; else -> !isSystemInDarkTheme() }
+    val scheme = remember(light, prefs.wallpaper, LocalConfiguration.current) {
+        if (prefs.wallpaper && wallpaperColors) (if (light) dynamicLightColorScheme(context) else dynamicDarkColorScheme(context)) else if (light) SiloLight else SiloDark
     }
-
-    MaterialExpressiveTheme(
-        colorScheme = SiloDarkColorScheme,
-        motionScheme = MotionScheme.expressive(),
-        typography = SiloTypography,
-        shapes = SiloShapes,
-    ) {
-        MenuPressHost(content)
+    if (Palette.scheme !== scheme) Palette.scheme = scheme
+    if (Palette.light != light) Palette.light = light
+    val canvas = SiloCanvas.toArgb()
+    if (!view.isInEditMode) SideEffect {
+        val window = (view.context as? Activity)?.window ?: return@SideEffect
+        window.setBackgroundDrawable(canvas.toDrawable())
+        WindowCompat.getInsetsController(window, view).apply { isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light }
     }
+    MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = SiloTypography, shapes = SiloShapes, content = content)
 }

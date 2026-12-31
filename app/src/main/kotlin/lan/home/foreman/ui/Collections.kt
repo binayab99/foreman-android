@@ -196,8 +196,8 @@ fun OrderPage(order: String, names: String, library: String, group: String) {
                     fun move(to: Int) { draft = ids.toMutableList().apply { add(to, removeAt(n)) } }
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(asIs(named[id] ?: id), Modifier.weight(1f).padding(vertical = 12.dp), style = SettingsTextStyles.rowLabel)
-                        IconButton({ move(n - 1) }, enabled = n > 0) { Icon(Icons.Outlined.KeyboardArrowUp, tr("Move up")) }
-                        IconButton({ move(n + 1) }, enabled = n < ids.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, tr("Move down")) }
+                        IconButton({ move(n - 1) }, IconButtonDefaults.shapes(), enabled = n > 0) { Icon(Icons.Outlined.KeyboardArrowUp, tr("Move up")) }
+                        IconButton({ move(n + 1) }, IconButtonDefaults.shapes(), enabled = n < ids.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, tr("Move down")) }
                     }
                 }
             }

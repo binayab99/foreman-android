@@ -1,163 +1,85 @@
 package lan.home.foreman.ui.theme
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 
-// Plezy OLED Dark palette — mirrors iosApp/iosApp/Theme/Colors.swift exactly.
-// Pure-black backgrounds, EDEDED primary text, white-at-opacity for everything else.
+/** Silo's own look: its blue on near black. */
+internal val SiloDark = darkColorScheme(
+    primary = Color(0xFFA6CBFF), onPrimary = Color(0xFF08305F), primaryContainer = Color(0xFF1D3859), onPrimaryContainer = Color(0xFFD6E6FF),
+    secondary = Color(0xFFBCC7DB), onSecondary = Color(0xFF263141), secondaryContainer = Color(0xFF333F52), onSecondaryContainer = Color(0xFFDAE4F8),
+    tertiary = Color(0xFFC2A9FF), onTertiary = Color(0xFF38205F), tertiaryContainer = Color(0xFF44336A), onTertiaryContainer = Color(0xFFEADDFF),
+    error = Color(0xFFFFB4AB), onError = Color(0xFF690005), errorContainer = Color(0xFF8C1D18), onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF060608), onBackground = Color(0xFFEDEDED), surface = Color(0xFF060608), onSurface = Color(0xFFEDEDED),
+    surfaceVariant = Color(0xFF24242A), onSurfaceVariant = Color(0xFFB9B9C1),
+    surfaceDim = Color(0xFF060608), surfaceBright = Color(0xFF2C2C33), surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF141417),
+    surfaceContainer = Color(0xFF1C1C20), surfaceContainerHigh = Color(0xFF24242A), surfaceContainerHighest = Color(0xFF2C2C33),
+    outline = Color(0xFF7A7A84), outlineVariant = Color(0xFF3A3A42),
+    inverseSurface = Color(0xFFEDEDED), inverseOnSurface = Color(0xFF1C1C20), inversePrimary = Color(0xFF285EA3), scrim = Color.Black, surfaceTint = Color.Transparent,
+)
 
-val SiloBackground = Color(0xFF000000)
-
-/**
- * The signed-in page canvas. iOS paints `ContinuumPageBackdrop` (#111111) under
- * every signed-in phone surface instead of pure black (silo-apple PR #222);
- * `SiloBackground` stays black for the ink and player roles that mirror
- * `continuumBackground`. Settings keeps `SiloSettingsBackground`.
- */
-val SiloPageBackground = Color(0xFF111111)
-val SiloSurface = Color(0xFF0A0A0A)
-val SiloSurfaceVariant = Color(0xFF0E0F12)
-val SiloSurfaceElevated = Color(0xFF15171C)
-val SiloPrimary = Color(0xFFEDEDED)
-val SiloOnSurface = Color(0xFFEDEDED)
-val SiloSecondaryText = Color(0xFFEDEDED).copy(alpha = 0.60f)
-val SiloDisabled = Color(0xFF4B5563)
-
-val SiloOutline = Color.White.copy(alpha = 0.12f)
-val SiloDivider = Color.White.copy(alpha = 0.12f)
-val SiloOverlay = Color.Black.copy(alpha = 0.60f)
-
-// Restrained Android substitute for iOS Liquid Glass. These shared washes keep
-// every migrated circle/capsule in one light material family without a live
-// blur. They remain inexpensive on
-// Android (no live backdrop blur), while allowing the title-derived surface
-// underneath to tint them instead of reading as flat white plastic.
-val SiloOpaqueControl = Color.White.copy(alpha = 0.58f)
-val SiloOpaqueControlSelectionOverlay = Color.White.copy(alpha = 0.18f)
-// PR #212 PhoneLabeledAction values. These read as the same adaptive material
-// family as the Home tab bar over a dark detail surface without becoming the
-// pale, nearly solid circles shown in the Android comparison screenshot.
-val SiloDetailActionControl = Color.White.copy(alpha = 0.10f)
-val SiloDetailActionControlActive = Color.White.copy(alpha = 0.30f)
-val SiloOnOpaqueControl = Color(0xFF17171A)
-val SiloOnOpaqueControlMuted = Color(0xFF4F4F55)
-val SiloOpaqueControlBorder = Color.White.copy(alpha = 0.46f)
-
-// --- Grouped-surface palette (Silo web client parity) ---
-//
-// The OLED values above are the app's chrome: pure black grounds with
-// white-at-opacity on top. That reads well over artwork and badly over a long
-// form, where a card has to separate from its page without a border and a
-// hairline has to be visible without glowing. These are the web client's
-// settings values, and they fill M3's `surfaceContainer*` ladder — which
-// `darkColorScheme` otherwise leaves on its purple-tinted baseline.
+/** The same look by day. */
+internal val SiloLight = lightColorScheme(
+    primary = Color(0xFF285EA3), onPrimary = Color.White, primaryContainer = Color(0xFFD6E6FF), onPrimaryContainer = Color(0xFF0B2E57),
+    secondary = Color(0xFF535F72), onSecondary = Color.White, secondaryContainer = Color(0xFFD8E2F5), onSecondaryContainer = Color(0xFF1E2A3B),
+    tertiary = Color(0xFF6A49B0), onTertiary = Color.White, tertiaryContainer = Color(0xFFEADDFF), onTertiaryContainer = Color(0xFF2B1259),
+    error = Color(0xFFBA1A1A), onError = Color.White, errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF6E0A0A),
+    background = Color(0xFFF1F2F7), onBackground = Color(0xFF1A1B20), surface = Color(0xFFF8F9FD), onSurface = Color(0xFF1A1B20),
+    surfaceVariant = Color(0xFFE1E3EB), onSurfaceVariant = Color(0xFF494B55),
+    surfaceDim = Color(0xFFD9DAE1), surfaceBright = Color.White, surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF5F6FA),
+    surfaceContainer = Color(0xFFF1F2F7), surfaceContainerHigh = Color(0xFFE9EAF1), surfaceContainerHighest = Color(0xFFE3E5EC),
+    outline = Color(0xFF747680), outlineVariant = Color(0xFFC5C7D0),
+    inverseSurface = Color(0xFF2F3036), inverseOnSurface = Color(0xFFF1F0F7), inversePrimary = Color(0xFFA6CBFF), scrim = Color.Black, surfaceTint = Color.Transparent,
+)
 
 /**
- * Settings page ground. Pure black, like the Apple apps' Settings backdrop
- * (`siloBackground`), so the grouped cells read as an inset list.
+ * The colours in use, set by [SiloTheme]. Everything below reads them when it is drawn, so a colour from here must not be
+ * kept in a top-level value or in loaded data: use [Accent] there.
  */
-val SiloSettingsBackground = Color(0xFF060608)
-
-// --- Settings grouped list (Apple Settings parity) ---
-//
-// The Apple apps draw Settings as a native inset-grouped list in Apple's
-// dark-mode grouped palette (silo-apple `Colors.swift`). Settings uses these
-// rather than the web card values above so both phones show the same list;
-// its text uses the chrome's `SiloOnSurface` / `SiloSecondaryText`, which are
-// already Apple's `siloOnSurface` / `siloSecondaryText`.
-
-/** Grouped row background. Apple `siloGroupedCell`. */
-val SiloGroupedCell = Color(0xFF1C1C1E)
-
-/** Graphite tile behind an overview row's glyph. Apple `siloIconTile`. */
-val SiloIconTile = Color(0xFF3A3A3C)
-
-/** Switch track while on. Apple `siloSwitchOn`, the system dark-mode green. */
-val SiloSwitchOn = Color(0xFF30D158)
-
-/** Switch track while off, Apple's dark grouped-cell switch fill. */
-val SiloSwitchOff = Color(0xFF39393D)
-
-/** Hairline between grouped rows on Theatre Glass surfaces. */
-val SiloGroupedSeparator = Color.White.copy(alpha = 0.06f)
-
-/** Grouped card surface. Web `--card`. */
-val SiloSurfaceContainer = Color(0xFF1C1C20)
-
-val SiloSurfaceContainerLowest = Color(0xFF060608)
-val SiloSurfaceContainerLow = Color(0xFF141417)
-val SiloSurfaceContainerHigh = Color(0xFF24242A)
-val SiloSurfaceContainerHighest = Color(0xFF2C2C33)
-val SiloSurfaceDim = Color(0xFF000000)
-val SiloSurfaceBright = Color(0xFF2C2C33)
-
-/** Hairline between rows and around inset controls. Web `--border`. */
-val SiloBorder = Color(0xFF28282E)
-
-/** Secondary copy on a grouped surface. Web `--muted-foreground`. */
-val SiloMutedText = Color(0xFF9696A0)
-
-/** Primary copy on a grouped surface. Web `--foreground`. */
-val SiloForeground = Color(0xFFE8E8EC)
-
-/**
- * The single destructive tint.
- *
- * Settings previously carried two: `colorScheme.error` (0xFFB00020, an M3
- * *light*-theme red that fails contrast on a dark card) for Sign Out and Reset
- * Playback Overrides, and an iOS system red (0xFFFF453A) for Remove All
- * Downloads. Web `--destructive`.
- */
-val SiloDestructive = Color(0xFFEF4444)
-
-val SiloError = Color(0xFFB00020)
-val SiloOnError = Color(0xFFFFFFFF)
-val SiloSuccess = Color(0xFF34C759) // SwiftUI .green on dark
-val SiloWarning = Color(0xFFFFC107)
-
-// Backwards-compatible aliases preserved so downstream code keeps compiling.
-// They now resolve to the iOS Plezy values rather than the legacy cream palette.
-val SiloWhite = SiloOnSurface
-val SiloWhiteSoft = SiloOnSurface
-val SiloWhiteMuted = SiloSecondaryText
-val SiloBlack = SiloBackground
-
-val DarkBackground = SiloPageBackground
-val DarkSurface = SiloSurface
-val DarkSurfaceVariant = SiloSurfaceVariant
-val DarkSurfaceHigh = SiloSurfaceElevated
-
-val DarkOnBackground = SiloOnSurface
-val DarkOnSurface = SiloOnSurface
-val DarkOnSurfaceVariant = SiloSecondaryText
-val DarkOnPrimary = SiloBackground
-
-val ErrorRed = SiloError
-val ErrorRedDark = Color(0xFF93000A)
-val ErrorRedContainer = Color(0xFF8C1D18)
-val OnErrorContainer = Color(0xFFFFDAD6)
-val SuccessGreen = SiloSuccess
-val WarningAmber = SiloWarning
-
-val DarkOutline = SiloOutline
-val DarkOutlineVariant = SiloOutline
-
-val DarkInverseSurface = SiloOnSurface
-val DarkInverseOnSurface = SiloBackground
-val DarkInversePrimary = SiloBackground
-
-val Scrim = SiloOverlay
-
-/** Shared accents for controls on the phone's dark surfaces. */
-internal object SiloAccent {
-    val Blue = Color(0xFFA6CBFF)
-    val Violet = Color(0xFFC2A9FF)
-    val Mint = Color(0xFF79D9C5)
-    val Amber = Color(0xFFFFBE78)
-    val Rose = Color(0xFFFF9DBA)
-    val Red = Color(0xFFFFB4AB)
+internal object Palette {
+    var scheme: ColorScheme by mutableStateOf(SiloDark)
+    var light by mutableStateOf(false)
+    fun pick(dark: Long, day: Long) = Color(if (light) day else dark)
 }
 
-// Toolbar controls over artwork.
-val SiloNavPillSurface = Color(0xFF15191F)
-val SiloNavPillBorder = Color.White.copy(alpha = 0.10f)
-val SiloOverlayPillSurface = SiloNavPillSurface.copy(alpha = 0.62f)
+val SiloOnSurface get() = Palette.scheme.onSurface
+val SiloSecondaryText get() = Palette.scheme.onSurface.copy(alpha = if (Palette.light) 0.70f else 0.60f)
+/** For removing and other things that cannot be undone. */
+val SiloDestructive get() = Palette.pick(0xFFEF4444, 0xFFBA1A1A)
+
+/** The page, and the groups of rows on it: lighter than the page in both themes, as Material 3 Expressive has it. */
+val SiloCanvas get() = if (Palette.light) Palette.scheme.surfaceContainer else Palette.scheme.surface
+val SiloCard get() = if (Palette.light) Palette.scheme.surfaceBright else Palette.scheme.surfaceContainer
+
+/** What tells kinds of pages and states apart. The first two come from the theme, so they follow the wallpaper; the rest mean something and stay. */
+object SiloAccent {
+    val Blue get() = Palette.scheme.primary
+    val Violet get() = Palette.scheme.tertiary
+    val Mint get() = Palette.pick(0xFF79D9C5, 0xFF006B5B)
+    val Amber get() = Palette.pick(0xFFFFBE78, 0xFF8A5100)
+    val Rose get() = Palette.pick(0xFFFF9DBA, 0xFFA5305C)
+    val Red get() = Palette.scheme.error
+}
+
+/** An accent by name, for lists that outlive a change of theme. */
+enum class Accent {
+    Blue, Violet, Mint, Amber, Rose, Red, Quiet;
+    val color: Color get() = when (this) {
+        Blue -> SiloAccent.Blue; Violet -> SiloAccent.Violet; Mint -> SiloAccent.Mint; Amber -> SiloAccent.Amber; Rose -> SiloAccent.Rose; Red -> SiloAccent.Red
+        Quiet -> TheatreGlassColors.SecondaryText
+    }
+}
+
+/** Text and small marks of the settings lists. */
+object TheatreGlassColors {
+    val PrimaryText get() = Palette.scheme.onSurface
+    val SecondaryText get() = Palette.scheme.onSurface.copy(alpha = 0.76f)
+    val TertiaryText get() = Palette.scheme.onSurface.copy(alpha = 0.68f)
+    val CustomBadgeBackground get() = Palette.scheme.onSurface.copy(alpha = 0.11f)
+    val Danger get() = Palette.pick(0xFFFF453A, 0xFFC62828)
+    val Warning get() = Palette.pick(0xFFFF9F0A, 0xFFB26200)
+}

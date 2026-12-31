@@ -90,9 +90,9 @@ private fun LazyListScope.queue(app: App, l: Loader<JSONObject>, j: JSONObject) 
                             "\n" + dots(*x.list("requesters").map { r -> r.s("username") }.distinct().toTypedArray()) + x.s("error").let { if (it.isEmpty()) "" else "\n$it" })
                         if (part != null) Bar(part.toFloat(), modifier = Modifier.padding(horizontal = 16.dp), running = true)
                         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-                            if (state == "paused") TextButton({ send("resume", listOf(id), "Resumed") }) { Text("Resume") }
-                            else if (state != "failed") TextButton({ send("pause", listOf(id), "Paused") }) { Text("Pause") }
-                            TextButton({ app.confirm(if (state == "failed") "Remove this job?" else "Cancel this job?", asIs(titleOf(x)) + (if (state == "failed") "" else "\nDownloads waiting for it fail."), if (state == "failed") "Remove" else "Cancel the job") { a -> check(a.send("POST", "$PREPARE/cancel", obj("ids" to listOf(id))).json); l.reload() } }) { Text(if (state == "failed") "Remove" else "Cancel", color = SiloDestructive) }
+                            if (state == "paused") TextButton({ send("resume", listOf(id), "Resumed") }, ButtonDefaults.shapes()) { Text("Resume") }
+                            else if (state != "failed") TextButton({ send("pause", listOf(id), "Paused") }, ButtonDefaults.shapes()) { Text("Pause") }
+                            TextButton({ app.confirm(if (state == "failed") "Remove this job?" else "Cancel this job?", asIs(titleOf(x)) + (if (state == "failed") "" else "\nDownloads waiting for it fail."), if (state == "failed") "Remove" else "Cancel the job") { a -> check(a.send("POST", "$PREPARE/cancel", obj("ids" to listOf(id))).json); l.reload() } }, ButtonDefaults.shapes()) { Text(if (state == "failed") "Remove" else "Cancel", color = SiloDestructive) }
                         }
                     }
                 }

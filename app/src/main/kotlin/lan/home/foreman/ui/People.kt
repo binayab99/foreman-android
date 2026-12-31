@@ -230,7 +230,7 @@ fun InvitesPage() {
                             a.send("PUT", path, obj("label" to v["label"].orEmpty().trim(), "max_uses" to max)); l.reload()
                         }
                     }) {
-                        IconButton({ app.confirm("Delete this code?", i.s("code"), "Delete") { a -> a.send("DELETE", path); l.reload() } }) { Icon(Icons.Outlined.Delete, tr("Delete ${i.s("code")}"), tint = TheatreGlassColors.SecondaryText) }
+                        IconButton({ app.confirm("Delete this code?", i.s("code"), "Delete") { a -> a.send("DELETE", path); l.reload() } }, IconButtonDefaults.shapes()) { Icon(Icons.Outlined.Delete, tr("Delete ${i.s("code")}"), tint = TheatreGlassColors.SecondaryText) }
                         SettingsSwitch(i.b("enabled"), { on -> app.act { a -> a.send("PUT", path, obj("enabled" to on)); l.reload() } })
                     }
                 }
@@ -264,7 +264,7 @@ fun RequestsPage() {
                     description = dots(words(r.s("media_type")), if (seasons.isEmpty()) null else "season $seasons", words(r.s("status")), r.s("outcome_reason")) + r.s("last_error").let { if (it.isEmpty()) "" else "\n$it" })
                 when (views[tab].first) {
                     "needs_approval" -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Box(Modifier.weight(1f)) { SettingsButtonRow("Approve", { answer("approve", "Approved") }, labelColor = SiloSwitchOn) }
+                        Box(Modifier.weight(1f)) { SettingsButtonRow("Approve", { answer("approve", "Approved") }, labelColor = SiloAccent.Mint) }
                         Box(Modifier.weight(1f)) { SettingsButtonRow("Decline", { app.ask("Decline ${r.s("title")}?", listOf(Input("r", "Reason", hint = "The person who asked can see it.")), "Decline") { a, v -> a.send("POST", "/admin/requests/${enc(r.s("id"))}/decline", obj().apply { v["r"]?.trim()?.takeIf { it.isNotEmpty() }?.let { put("reason", it) } }); l.reload() } }) }
                     }
                     "failed" -> SettingsButtonRow("Try again", { answer("retry", "Trying again") }, labelColor = SiloAccent.Blue)
@@ -344,7 +344,7 @@ fun IssuePage(id: String) {
             SettingsSectionCard {
                 SettingsNavigationRow("Reply", labelColor = SiloAccent.Blue, showChevron = false, onClick = { app.ask("Reply", listOf(Input("b", "Message", kind = Kind.Long, required = true)), "Send") { a, v -> a.send("POST", "$base/replies", obj("body" to v["b"]!!.trim())); l.reload() } })
                 if (x.s("status") == "open") {
-                    SettingsNavigationRow("Mark as solved", labelColor = SiloSwitchOn, showChevron = false, onClick = { change("resolved", "Mark as solved") })
+                    SettingsNavigationRow("Mark as solved", labelColor = SiloAccent.Mint, showChevron = false, onClick = { change("resolved", "Mark as solved") })
                     SettingsNavigationRow("Dismiss", showChevron = false, onClick = { change("dismissed", "Dismiss") })
                 } else SettingsNavigationRow("Open again", showChevron = false, onClick = { change("open", "Open again") })
                 SettingsDestructiveRow("Delete", { app.confirm("Delete this issue?", "Its reports and messages are gone for good.", "Delete") { a -> a.send("DELETE", base, etag = r.etag ?: x.s("etag")); app.close(here) } })

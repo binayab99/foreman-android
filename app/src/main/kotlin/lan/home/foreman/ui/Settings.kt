@@ -25,7 +25,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 class SettingField(val key: String, val label: String, val type: String, val desc: String?, val unit: String?, val scale: Double, val options: List<Pair<String, String>>, val advanced: Boolean)
 class SettingGroup(val title: String, val footer: String?, val fields: List<SettingField>)
-class SettingPage(val id: String, val title: String, val subtitle: String, val icon: ImageVector, val tint: Color, val groups: List<SettingGroup>)
+class SettingPage(val id: String, val title: String, val subtitle: String, val icon: ImageVector, val tint: Accent, val groups: List<SettingGroup>)
 
 private var parsed: List<SettingPage>? = null
 
@@ -37,7 +37,7 @@ fun rememberCatalog(): List<SettingPage> {
         parsed ?: JSONArray(c.assets.open("settings.json").use { it.readBytes().decodeToString() }).objects().map { p ->
             SettingPage(p.s("id"), p.s("title"), p.s("subtitle"),
                 when (p.s("icon")) { "settings" -> Icons.Outlined.Settings; "lock" -> Icons.Outlined.Lock; "shield" -> Icons.Outlined.Shield; "library" -> Icons.Outlined.VideoLibrary; "play" -> Icons.Outlined.PlayCircle; "download" -> Icons.Outlined.Download; "search" -> Icons.Outlined.Search; "ai" -> Icons.Outlined.AutoAwesome; "palette" -> Icons.Outlined.Palette; "bell" -> Icons.Outlined.Notifications; "mail" -> Icons.Outlined.Mail; "devices" -> Icons.Outlined.Devices; "storage" -> Icons.Outlined.Storage; "backup" -> Icons.Outlined.Backup; else -> Icons.AutoMirrored.Outlined.Article },
-                when (p.s("accent")) { "violet" -> SiloAccent.Violet; "mint" -> SiloAccent.Mint; "amber" -> SiloAccent.Amber; "rose" -> SiloAccent.Rose; else -> SiloAccent.Blue },
+                when (p.s("accent")) { "violet" -> Accent.Violet; "mint" -> Accent.Mint; "amber" -> Accent.Amber; "rose" -> Accent.Rose; else -> Accent.Blue },
                 p.list("groups").map { g ->
                     SettingGroup(g.s("title"), g.s("footer").ifEmpty { null }, g.list("fields").map { f ->
                         SettingField(f.s("key"), f.s("label"), f.s("type"), f.s("desc").ifEmpty { null }, f.s("unit").ifEmpty { null }, f.d("scale").let { if (it == 0.0) 1.0 else it },

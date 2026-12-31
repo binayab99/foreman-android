@@ -50,7 +50,7 @@ fun ErrorView(
 
         Text(
             text = "Something went wrong",
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleLargeEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )

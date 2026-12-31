@@ -8,21 +8,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import lan.home.foreman.ui.Text
+import lan.home.foreman.ui.canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -33,54 +30,9 @@ import lan.home.foreman.ui.components.siloKeyboardActions
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.foundation.layout.heightIn
 
-/** Silo brand colors used across auth screens. */
-object AuthColors {
-    val Background = Color(0xFF000000)
-    val Surface = Color(0xFF111214)
-    val Primary = Color(0xFFF5F2EC)
-    val PrimaryVariant = Color(0xFFE4DFD5)
-    val OnBackground = Color(0xFFF5F2EC)
-    val OnSurface = Color(0xFFF5F2EC)
-    val OnSurfaceVariant = Color(0xFFAFA89F)
-    val Error = Color(0xFFEF5350)
-    val FieldBorder = Color(0xFF252629)
-    val FieldBorderFocused = Color(0x80F5F2EC)
-    val StageHighlight = Color(0x22FFFFFF)
-}
-
+/** The page to sign in on. */
 @Composable
-fun AuthStage(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF111214),
-                        AuthColors.Background,
-                    ),
-                ),
-            ),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            AuthColors.StageHighlight,
-                            Color.Transparent,
-                        ),
-                        radius = 900f,
-                    ),
-                ),
-        )
-        content()
-    }
-}
+fun AuthStage(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) = Box(modifier.fillMaxSize().canvas(), content = content)
 
 /**
  * Styled text field used across all auth screens.
@@ -122,29 +74,13 @@ fun SiloTextField(
                 imeAction = imeAction,
             ),
             keyboardActions = siloKeyboardActions(onImeAction),
-            shape = RoundedCornerShape(18.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = AuthColors.OnSurface,
-                unfocusedTextColor = AuthColors.OnSurface,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = AuthColors.FieldBorder,
-                errorBorderColor = AuthColors.Error,
-                focusedLabelColor = MaterialTheme.colorScheme.primary,
-                unfocusedLabelColor = AuthColors.OnSurfaceVariant,
-                errorLabelColor = AuthColors.Error,
-                cursorColor = MaterialTheme.colorScheme.primary,
-                focusedContainerColor = AuthColors.Surface,
-                unfocusedContainerColor = AuthColors.Surface,
-                errorContainerColor = AuthColors.Surface,
-                focusedPlaceholderColor = AuthColors.OnSurfaceVariant,
-                unfocusedPlaceholderColor = AuthColors.OnSurfaceVariant,
-            ),
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth(),
         )
         if (error != null) {
             Text(
                 text = error,
-                color = AuthColors.Error,
+                color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp),
             )
@@ -200,7 +136,7 @@ fun AuthErrorBanner(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
             .padding(vertical = 12.dp, horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {

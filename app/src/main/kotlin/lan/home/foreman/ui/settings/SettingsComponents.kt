@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.UnfoldMore
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -54,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,7 +66,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -73,11 +74,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import lan.home.foreman.ui.components.LabelValueLine
-import lan.home.foreman.ui.components.SiloDropdownMenu
-import lan.home.foreman.ui.components.SiloMenuItem
+import lan.home.foreman.ui.components.MenuLine
+import lan.home.foreman.ui.components.SiloMenu
 import lan.home.foreman.ui.theme.SettingsDimens
 import lan.home.foreman.ui.theme.SettingsTextStyles
 import lan.home.foreman.ui.theme.SiloAccent
+import lan.home.foreman.ui.theme.SiloCard
 import lan.home.foreman.ui.theme.SiloDestructive
 import lan.home.foreman.ui.theme.TheatreGlassColors
 
@@ -207,6 +209,7 @@ fun SettingsRowChevron(enabled: Boolean = true) {
  * @param description A second line under the label. The Apple lists put this
  *   in the group footer instead; it remains for rows whose explanation is
  *   per-item (a diagnostics report's date and size).
+ * @param strong Whether the value is what the row is for, see [Stat].
  * @param interaction The gesture of a row that is toggled rather than clicked, so that it reacts to the finger too.
  */
 @Composable
@@ -224,6 +227,7 @@ fun SettingsRow(
     interaction: MutableInteractionSource? = null,
     nested: Boolean = false,
     textAction: Boolean = false,
+    strong: Boolean = false,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val secondary = TheatreGlassColors.SecondaryText
@@ -277,7 +281,6 @@ fun SettingsRow(
                     Text(
                         text = label,
                         style = SettingsTextStyles.rowLabel,
-                        fontWeight = FontWeight.Medium,
                         color = labelColor.copy(alpha = labelColor.alpha * contentAlpha),
                     )
                     if (overridden) SettingsCustomBadge()
@@ -287,7 +290,7 @@ fun SettingsRow(
             if (value != null && !largeText) {
                 LabelValueLine(
                     label = labelText,
-                    value = { SettingsRowValue(value = value, enabled = enabled) },
+                    value = { SettingsRowValue(value = value, enabled = enabled, strong = strong) },
                     gap = SettingsDimens.rowLabelValueGap,
                     valueMaxWidth = SettingsDimens.rowValueMaxWidth,
                     modifier = Modifier.fillMaxWidth(),
@@ -295,7 +298,7 @@ fun SettingsRow(
             } else {
                 labelText()
                 if (value != null) {
-                    SettingsRowValue(value = value, enabled = enabled, stacked = true)
+                    SettingsRowValue(value = value, enabled = enabled, stacked = true, strong = strong)
                 }
             }
             if (!description.isNullOrBlank()) {
@@ -310,6 +313,10 @@ fun SettingsRow(
         if (!stackAction) trailing()
     }
 }
+
+/** A row that is there for its number. */
+@Composable
+fun Stat(label: String, value: String, description: String? = null) = SettingsRow(label, value = value, description = description, strong = true)
 
 /** A row that navigates somewhere, optionally showing the current value. */
 @Composable
@@ -400,11 +407,11 @@ fun SettingsButtonRow(
 }
 
 @Composable
-private fun SettingsRowValue(value: String, enabled: Boolean, stacked: Boolean = false) {
-    val secondary = TheatreGlassColors.SecondaryText
+private fun SettingsRowValue(value: String, enabled: Boolean, stacked: Boolean = false, strong: Boolean = false) {
+    val secondary = if (strong) TheatreGlassColors.PrimaryText else TheatreGlassColors.SecondaryText
     Text(
         text = value,
-        style = SettingsTextStyles.rowValue,
+        style = if (strong) SettingsTextStyles.number else SettingsTextStyles.rowValue,
         color = if (enabled) secondary else secondary.copy(alpha = secondary.alpha * SettingsDimens.disabledAlpha),
         textAlign = if (stacked) TextAlign.Start else TextAlign.End,
     )
@@ -486,7 +493,7 @@ fun SettingsIndexedDropdownRow(
             icon = icon,
             enabled = enabled,
             overridden = overridden,
-                onClick = { expanded = true },
+            onClick = { expanded = true },
         ) {
             Spacer(modifier = Modifier.width(SettingsDimens.rowTrailingGap))
             Icon(
@@ -501,21 +508,7 @@ fun SettingsIndexedDropdownRow(
 
         // Anchored at the row's trailing edge, beside the value it changes.
         Box(modifier = Modifier.align(Alignment.BottomEnd)) {
-            SiloDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-            ) {
-                options.forEachIndexed { index, option ->
-                    SiloMenuItem(
-                        label = option,
-                        checked = index == selectedIndex,
-                        onClick = {
-                            onIndexSelected(index)
-                            expanded = false
-                        },
-                    )
-                }
-            }
+            SiloMenu(expanded, { expanded = false }, options.mapIndexed { n, x -> MenuLine(x, checked = n == selectedIndex) { onIndexSelected(n) } })
         }
     }
 }
@@ -604,7 +597,7 @@ fun SettingsSearchField(
             )
         }
         if (query.isNotEmpty()) {
-            IconButton(onClick = { onQueryChange("") }) {
+            IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     imageVector = Icons.Filled.Cancel,
                     contentDescription = lan.home.foreman.tr("Clear search"),
@@ -680,13 +673,13 @@ fun SettingsStatusBanner(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(accent.copy(alpha = 0.16f))
+            .background(accent.copy(alpha = 0.16f).compositeOver(SiloCard))
             .padding(SettingsDimens.rowHorizontalPadding),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         SettingsIconTile(Icons.Filled.PriorityHigh, accent)
         Column(Modifier.weight(1f).align(Alignment.CenterVertically), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(title, style = SettingsTextStyles.rowLabel, fontWeight = FontWeight.SemiBold, color = accent)
+            Text(title, style = MaterialTheme.typography.titleMediumEmphasized, color = accent)
             if (!detail.isNullOrBlank()) Text(detail, style = SettingsTextStyles.rowDescription, color = TheatreGlassColors.PrimaryText)
         }
     }

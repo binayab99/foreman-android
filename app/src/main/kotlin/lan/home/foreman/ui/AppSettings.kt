@@ -29,6 +29,13 @@ import androidx.compose.ui.text.style.TextAlign
 fun AppSettingsPage() {
     val app = LocalApp.current; val c = LocalContext.current; val p = app.prefs
     Page("App settings") {
+        item(key = "look") {
+            SettingsSection("Appearance", footer = if (wallpaperColors) "Wallpaper colors replace Silo's blue. Green, orange and red keep their meaning." else null) {
+                val kinds = listOf("" to "Same as the phone", "light" to "Light", "dark" to "Dark"); val at = kinds.indexOfFirst { it.first == p.theme }.coerceAtLeast(0)
+                SettingsIndexedDropdownRow("Theme", kinds[at].second, kinds.map { it.second }, at, { p.theme(kinds[it].first) }, icon = Icons.Outlined.DarkMode)
+                if (wallpaperColors) SettingsSwitchRow("Use wallpaper colors", p.wallpaper, { p.wallpaper(it) }, icon = Icons.Outlined.Palette)
+            }
+        }
         item(key = "lang") {
             SettingsSection("Language", footer = "The translations were made by a machine. Text from your server, such as names and errors, stays as it is.") {
                 val codes = listOf("") + languages.map { it.first }; val names = listOf(tr("Same as the phone")) + languages.map { asIs(it.second) }; val at = codes.indexOf(p.language).coerceAtLeast(0)

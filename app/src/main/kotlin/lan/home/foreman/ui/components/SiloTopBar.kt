@@ -8,6 +8,7 @@ import lan.home.foreman.ui.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
@@ -27,7 +28,7 @@ fun SiloTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     hero: Boolean = false,
 ) {
-    val name: @Composable () -> Unit = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    val name: @Composable () -> Unit = { Text(title, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
     val back: @Composable () -> Unit = {
         if (onBackClick != null) {
             FilledTonalIconButton(onBackClick, IconButtonDefaults.shapes(), Modifier.padding(horizontal = 8.dp)) {

@@ -34,43 +34,43 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.core.animateDpAsState
 
 /** A line of the overview. [words] are extra search words. */
-class Area(val route: String, val title: String, val subtitle: String, val icon: ImageVector, val tint: Color, val words: String = "")
+class Area(val route: String, val title: String, val subtitle: String, val icon: ImageVector, val tint: Accent, val words: String = "")
 
 val areas: List<Pair<String, List<Area>>> = listOf(
     "Now" to listOf(
-        Area("server", "Server", "Health, resources, restart", Icons.Outlined.MonitorHeart, SiloAccent.Mint, "cpu memory disk gpu version uptime redis postgres"),
-        Area("servers", "Servers", "Add, rename, switch or remove", Icons.Outlined.Dns, SiloAccent.Violet, "add another switch change multiple rename remove account"),
-        Area("connection", "Connection", "Private or public address", Icons.Outlined.SwapHoriz, SiloAccent.Blue, "network url switch local remote vpn automatic home away https"),
-        Area("live", "Playing now", "Watch, pause and stop sessions", Icons.Outlined.PlayCircle, SiloAccent.Violet, "streams sessions transcode message activity"),
-        Area("history", "Playback history", "Who watched what", Icons.Outlined.History, SiloAccent.Violet, "watched plays"),
-        Area("insights", "Insights", "Charts of plays, people, titles and problems", Icons.Outlined.Insights, SiloAccent.Mint, "statistics charts graph analytics bandwidth top most watched ai tokens errors buffering"),
+        Area("server", "Server", "Health, resources, restart", Icons.Outlined.MonitorHeart, Accent.Mint, "cpu memory disk gpu version uptime redis postgres"),
+        Area("servers", "Servers", "Add, rename, switch or remove", Icons.Outlined.Dns, Accent.Violet, "add another switch change multiple rename remove account"),
+        Area("connection", "Connection", "Private or public address", Icons.Outlined.SwapHoriz, Accent.Blue, "network url switch local remote vpn automatic home away https"),
+        Area("live", "Playing now", "Watch, pause and stop sessions", Icons.Outlined.PlayCircle, Accent.Violet, "streams sessions transcode message activity"),
+        Area("history", "Playback history", "Who watched what", Icons.Outlined.History, Accent.Violet, "watched plays"),
+        Area("insights", "Insights", "Charts of plays, people, titles and problems", Icons.Outlined.Insights, Accent.Mint, "statistics charts graph analytics bandwidth top most watched ai tokens errors buffering"),
     ),
     "Library" to listOf(
-        Area("libraries", "Libraries", "Folders, scans, metadata providers", Icons.Outlined.VideoLibrary, SiloAccent.Blue, "scan refresh paths mount queue"),
-        Area("unmatched", "Unmatched titles", "Search and match by hand", Icons.Outlined.QuestionMark, SiloAccent.Amber, "fix match identify"),
-        Area("collections", "Collections", "Create, fill, order and update", Icons.Outlined.CollectionsBookmark, SiloAccent.Mint, "lists mdblist tmdb playlist"),
-        Area("homerows", "Home rows", "What people see on the home page", Icons.Outlined.ViewStream, SiloAccent.Blue, "sections home screen page order featured banner"),
-        Area("subtitles", "Subtitles", "Files, jobs and sources", Icons.Outlined.Subtitles, SiloAccent.Amber, "captions opensubtitles subdl subsource translate whisper"),
-        Area("downloads", "Prepared downloads", "Queue, files and storage", Icons.Outlined.Download, SiloAccent.Rose, "offline prepare transcode cache space clean up"),
-        Area("autoscan", "Autoscan", "Sources that report new files", Icons.Outlined.Radar, SiloAccent.Mint, "sonarr radarr webhook automatic scan"),
-        Area("plugins", "Plugins", "Versions, settings, repositories", Icons.Outlined.Extension, SiloAccent.Violet, "catalog install update repository"),
+        Area("libraries", "Libraries", "Folders, scans, metadata providers", Icons.Outlined.VideoLibrary, Accent.Blue, "scan refresh paths mount queue"),
+        Area("unmatched", "Unmatched titles", "Search and match by hand", Icons.Outlined.QuestionMark, Accent.Amber, "fix match identify"),
+        Area("collections", "Collections", "Create, fill, order and update", Icons.Outlined.CollectionsBookmark, Accent.Mint, "lists mdblist tmdb playlist"),
+        Area("homerows", "Home rows", "What people see on the home page", Icons.Outlined.ViewStream, Accent.Blue, "sections home screen page order featured banner"),
+        Area("subtitles", "Subtitles", "Files, jobs and sources", Icons.Outlined.Subtitles, Accent.Amber, "captions opensubtitles subdl subsource translate whisper"),
+        Area("downloads", "Prepared downloads", "Queue, files and storage", Icons.Outlined.Download, Accent.Rose, "offline prepare transcode cache space clean up"),
+        Area("autoscan", "Autoscan", "Sources that report new files", Icons.Outlined.Radar, Accent.Mint, "sonarr radarr webhook automatic scan"),
+        Area("plugins", "Plugins", "Versions, settings, repositories", Icons.Outlined.Extension, Accent.Violet, "catalog install update repository"),
     ),
     "People" to listOf(
-        Area("users", "Users", "Accounts, limits, sign-ins", Icons.Outlined.People, SiloAccent.Rose, "accounts password role permissions"),
-        Area("groups", "Access groups", "The same limits for several users", Icons.Outlined.Groups, SiloAccent.Rose, "group permissions limits members default"),
-        Area("invites", "Invitations", "Invitations and invite codes", Icons.Outlined.PersonAdd, SiloAccent.Rose, "invite code signup"),
-        Area("requests", "Requests", "Approve or decline", Icons.Outlined.Inbox, SiloAccent.Amber, "requested media approve"),
-        Area("issues", "Issues", "Problems people reported", Icons.Outlined.Flag, SiloAccent.Amber, "reports problems"),
-        Area("devices", "Devices", "Phones, TVs and browsers in use", Icons.Outlined.Devices, SiloAccent.Rose, "clients"),
+        Area("users", "Users", "Accounts, limits, sign-ins", Icons.Outlined.People, Accent.Rose, "accounts password role permissions"),
+        Area("groups", "Access groups", "The same limits for several users", Icons.Outlined.Groups, Accent.Rose, "group permissions limits members default"),
+        Area("invites", "Invitations", "Invitations and invite codes", Icons.Outlined.PersonAdd, Accent.Rose, "invite code signup"),
+        Area("requests", "Requests", "Approve or decline", Icons.Outlined.Inbox, Accent.Amber, "requested media approve"),
+        Area("issues", "Issues", "Problems people reported", Icons.Outlined.Flag, Accent.Amber, "reports problems"),
+        Area("devices", "Devices", "Phones, TVs and browsers in use", Icons.Outlined.Devices, Accent.Rose, "clients"),
     ),
     "Maintenance" to listOf(
-        Area("tasks", "Scheduled tasks", "Run, stop and reschedule", Icons.Outlined.Schedule, SiloAccent.Mint, "cron triggers scheduler"),
-        Area("jobs", "Jobs", "Work in progress and finished", Icons.Outlined.Checklist, SiloAccent.Mint, "refresh deletion"),
-        Area("logs", "Server log", "Errors, warnings and messages", Icons.AutoMirrored.Outlined.Article, SiloAccent.Blue, "debug error"),
-        Area("audit", "Audit log", "Who changed what", Icons.Outlined.Policy, SiloAccent.Blue, "changes"),
-        Area("backups", "Backups", "Back up now, see copies", Icons.Outlined.Backup, SiloAccent.Blue, "restore copy download"),
-        Area("nodes", "Stream nodes", "Proxy and transcode servers", Icons.Outlined.Hub, SiloAccent.Violet, "worker transcode proxy drain"),
-        Area("apikeys", "API keys", "Create and revoke", Icons.Outlined.Key, SiloAccent.Rose, "tokens"),
+        Area("tasks", "Scheduled tasks", "Run, stop and reschedule", Icons.Outlined.Schedule, Accent.Mint, "cron triggers scheduler"),
+        Area("jobs", "Jobs", "Work in progress and finished", Icons.Outlined.Checklist, Accent.Mint, "refresh deletion"),
+        Area("logs", "Server log", "Errors, warnings and messages", Icons.AutoMirrored.Outlined.Article, Accent.Blue, "debug error"),
+        Area("audit", "Audit log", "Who changed what", Icons.Outlined.Policy, Accent.Blue, "changes"),
+        Area("backups", "Backups", "Back up now, see copies", Icons.Outlined.Backup, Accent.Blue, "restore copy download"),
+        Area("nodes", "Stream nodes", "Proxy and transcode servers", Icons.Outlined.Hub, Accent.Violet, "worker transcode proxy drain"),
+        Area("apikeys", "API keys", "Create and revoke", Icons.Outlined.Key, Accent.Rose, "tokens"),
     ),
 )
 
@@ -128,7 +128,7 @@ fun Home() {
                     SettingsSection(head) {
                         shown.forEach { a ->
                             val n = counts[a.route]?.takeIf { it > 0 }
-                            SettingsNavigationRow(a.title, description = a.subtitle, icon = a.icon, iconTint = a.tint, onClick = { app.open(a.route) },
+                            SettingsNavigationRow(a.title, description = a.subtitle, icon = a.icon, iconTint = a.tint.color, onClick = { app.open(a.route) },
                                 value = if (a.route == "connection") linkName(api.links) else if (a.route == "servers") app.servers.size.takeIf { it > 1 }?.toString() else n?.let { if (a.route == "plugins") count(it, "update") else "%,d".format(it) })
                         }
                     }
@@ -140,7 +140,7 @@ fun Home() {
             found = true
             item(key = "settings") {
                 SettingsSection("Server settings") {
-                    pages.forEach { p -> SettingsNavigationRow(p.title, description = p.subtitle, icon = p.icon, iconTint = p.tint, onClick = { app.open("settings", p.id) }) }
+                    pages.forEach { p -> SettingsNavigationRow(p.title, description = p.subtitle, icon = p.icon, iconTint = p.tint.color, onClick = { app.open("settings", p.id) }) }
                     if (hit("All other settings raw advanced")) SettingsNavigationRow("All other settings", description = "Everything without a page of its own", icon = Icons.Outlined.Tune, iconTint = SiloAccent.Mint, onClick = { app.open("rawsettings") })
                 }
             }
@@ -165,7 +165,7 @@ fun Home() {
         } else {
             item(key = "end") {
                 SettingsSectionCard {
-                    SettingsNavigationRow("App settings", description = "Notifications, lock, language, widget", icon = Icons.Outlined.PhoneAndroid, iconTint = SiloAccent.Violet, onClick = { app.open("appsettings") })
+                    SettingsNavigationRow("App settings", description = "Theme, notifications, lock, language, widget", icon = Icons.Outlined.PhoneAndroid, iconTint = SiloAccent.Violet, onClick = { app.open("appsettings") })
                     SettingsNavigationRow("Only in the web interface", description = "Live TV, history import and more", icon = Icons.Outlined.Public, iconTint = SiloAccent.Blue, onClick = { app.open("web") })
                     SettingsNavigationRow("About Foreman", icon = Icons.Outlined.Info, iconTint = SiloAccent.Mint, onClick = { app.open("about") })
                 }
@@ -224,9 +224,9 @@ private fun ServerCard(app: App, server: Saved, status: JSONObject, error: Strin
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(asIs(server.name), style = SettingsTextStyles.accountName, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(asIs(server.user), style = SettingsTextStyles.rowDescription, color = colors.onPrimaryContainer.copy(alpha = 0.8f))
-                Row(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.28f)).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(16.dp)).background(colors.surface.copy(alpha = 0.7f)).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(10.dp).background(dot, CircleShape)); Spacer(Modifier.width(8.dp))
-                    Text(line, style = SettingsTextStyles.rowDescription)
+                    Text(line, style = SettingsTextStyles.rowDescription, color = colors.onSurface)
                 }
             }
         }

@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import lan.home.foreman.ui.theme.SiloCard
 
 private val OuterCorner = 24.dp
 private val InnerCorner = 6.dp
@@ -58,7 +59,7 @@ private val LocalSegments = compositionLocalOf<Segments?> { null }
 @Composable
 fun SettingsSectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val group = remember { Segments() }
-    val color = MaterialTheme.colorScheme.surfaceContainer
+    val color = SiloCard
     CompositionLocalProvider(LocalSegments provides group) {
         Layout(
             content,

@@ -57,26 +57,24 @@ fun ServerMenu(app: App) {
                 .clickable(onClickLabel = tr("Switch server"), role = Role.DropdownList) { open = true }.heightIn(min = 40.dp).padding(start = 14.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(asIs(app.server?.name.orEmpty()), Modifier.widthIn(max = 130.dp), style = SettingsTextStyles.rowDescription, color = SiloOnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(asIs(app.server?.name.orEmpty()), Modifier.widthIn(max = 130.dp), style = SettingsTextStyles.rowDescription, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(4.dp))
-            Icon(Icons.Outlined.UnfoldMore, tr("Switch server"), Modifier.size(18.dp), tint = TheatreGlassColors.SecondaryText)
+            Icon(Icons.Outlined.UnfoldMore, tr("Switch server"), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
         }
-        SiloDropdownMenu(open, { open = false }) {
-            app.servers.forEach { s -> SiloMenuItem(asIs(s.name), { open = false; if (s.id != app.current) app.switchTo(s.id) }, detail = serverLine(app, s), checked = s.id == app.current) }
-            SiloMenuItem("Add a server", { open = false; app.adding = true }, showDivider = true, alignWithChoices = true)
-            SiloMenuItem("Manage servers", { open = false; app.open("servers") }, alignWithChoices = true)
-        }
+        SiloMenu(open, { open = false },
+            app.servers.map { s -> MenuLine(asIs(s.name), serverLine(app, s), s.id == app.current) { if (s.id != app.current) app.switchTo(s.id) } },
+            listOf(MenuLine("Add a server") { app.adding = true }, MenuLine("Manage servers") { app.open("servers") }))
     }
 }
 
 /** How a server is doing: the colour of its icon and a line about it. */
-private class Health(val color: androidx.compose.ui.graphics.Color, val text: String)
+private class Health(val color: Accent, val text: String)
 
 private suspend fun health(app: App, s: Saved): Health {
-    val a = app.apiFor(s.id) ?: return Health(TheatreGlassColors.SecondaryText, "Signed out")
-    val x = try { look(a) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return Health(SiloAccent.Red, "Not reachable right now") }
+    val a = app.apiFor(s.id) ?: return Health(Accent.Quiet, "Signed out")
+    val x = try { look(a) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return Health(Accent.Red, "Not reachable right now") }
     val failed = (x.plugins?.size ?: 0) + (x.tasks?.size ?: 0)
-    return Health(if (x.restart || failed > 0) SiloAccent.Amber else SiloAccent.Mint, dots(if (x.restart) "Restart needed" else "Running", x.watching.takeIf { it > 0 }?.let { "$it watching" }, x.requests?.size?.takeIf { it > 0 }?.let { "$it to approve" },
+    return Health(if (x.restart || failed > 0) Accent.Amber else Accent.Mint, dots(if (x.restart) "Restart needed" else "Running", x.watching.takeIf { it > 0 }?.let { "$it watching" }, x.requests?.size?.takeIf { it > 0 }?.let { "$it to approve" },
         x.issues?.size?.takeIf { it > 0 }?.let { count(it.toLong(), "issue") }, failed.takeIf { it > 0 }?.let { "$it failed" }))
 }
 
@@ -89,7 +87,7 @@ fun ServersPage() {
             SettingsSection(null, footer = "To switch quickly, swipe the server's card on the overview, or tap its name at the top.") {
                 app.servers.forEach { s ->
                     val h = l.data?.get(s.id)
-                    SettingsNavigationRow(asIs(s.name), description = serverLine(app, s) + (h?.let { if (s.session == null) "" else "\n" + it.text } ?: "\nChecking…"), value = if (s.id == app.current) "In use" else null, icon = Icons.Outlined.Dns, iconTint = h?.color ?: SiloAccent.Violet, onClick = { app.go("saved", s.id) })
+                    SettingsNavigationRow(asIs(s.name), description = serverLine(app, s) + (h?.let { if (s.session == null) "" else "\n" + it.text } ?: "\nChecking…"), value = if (s.id == app.current) "In use" else null, icon = Icons.Outlined.Dns, iconTint = h?.color?.color ?: SiloAccent.Violet, onClick = { app.go("saved", s.id) })
                 }
             }
         }

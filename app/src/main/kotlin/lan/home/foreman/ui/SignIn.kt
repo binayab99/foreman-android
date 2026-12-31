@@ -70,8 +70,8 @@ private fun SignInForm(app: App, last: Saved?) {
         ) {
             Column(Modifier.widthIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(painterResource(R.drawable.ic_fg), null, Modifier.size(132.dp))
-                Text(if (app.adding) "Add a server" else "Foreman", style = SettingsTextStyles.largeTitle, color = AuthColors.OnSurface)
-                Text("Admin for Silo servers. Sign in with an administrator account.", style = SettingsTextStyles.rowDescription, color = AuthColors.OnSurfaceVariant, textAlign = TextAlign.Center)
+                Text(if (app.adding) "Add a server" else "Foreman", style = SettingsTextStyles.largeTitle, color = MaterialTheme.colorScheme.onSurface)
+                Text("Admin for Silo servers. Sign in with an administrator account.", style = SettingsTextStyles.rowDescription, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 if (app.servers.none { it.addresses.has(DEMO_SERVER) && it.session != null }) FilledTonalButton(demo, ButtonDefaults.shapes(), Modifier.fillMaxWidth(), enabled = !busy) { Text("Try the demo") }
                 Spacer(Modifier.height(4.dp))
                 SettingsChoices(listOf("Password", "API key"), mode, !busy) { mode = it; secret = ""; error = null }
@@ -83,9 +83,9 @@ private fun SignInForm(app: App, last: Saved?) {
                 SiloButton("Sign in", go, Modifier.fillMaxWidth(), isLoading = busy, enabled = asDemo || server.isNotBlank() && secret.isNotEmpty() && (mode == 1 || user.isNotBlank()))
                 if (app.adding) TextButton(cancel, ButtonDefaults.shapes(), enabled = !busy) { Text("Cancel") }
                 val known = runCatching { app.servers.known(cleanServer(server), "") }.getOrNull()
-                if (known?.addresses?.both == true) Text("If this address does not answer, the other one of ${known.name} is used.", style = SettingsTextStyles.rowDescription, color = AuthColors.OnSurfaceVariant, textAlign = TextAlign.Center)
+                if (known?.addresses?.both == true) Text("If this address does not answer, the other one of ${known.name} is used.", style = SettingsTextStyles.rowDescription, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 if (runCatching { cleanServer(server) }.getOrDefault("").startsWith("http://"))
-                    Text("Without https:// the password travels unencrypted. Use this only on your own network or through a VPN.", style = SettingsTextStyles.rowDescription, color = AuthColors.OnSurfaceVariant, textAlign = TextAlign.Center)
+                    Text("Without https:// the password travels unencrypted. Use this only on your own network or through a VPN.", style = SettingsTextStyles.rowDescription, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 val others = if (app.adding) emptyList() else app.servers.filter { it.id != last?.id }
                 if (others.isNotEmpty()) SettingsSection("Your other servers") {
                     others.forEach { s -> SettingsNavigationRow(s.name, description = serverLine(app, s), icon = Icons.Outlined.Dns, enabled = !busy, onClick = { app.switchTo(s.id) }) }

@@ -83,9 +83,6 @@ import lan.home.foreman.ui.components.ErrorView
 import androidx.compose.material3.LoadingIndicator
 import lan.home.foreman.ui.components.LoadingIndicator as LoadingPage
 import lan.home.foreman.ui.components.PullablePage
-import lan.home.foreman.ui.components.SiloDialog
-import lan.home.foreman.ui.components.SiloDialogAction
-import lan.home.foreman.ui.components.SiloDialogActionStyle
 import lan.home.foreman.ui.components.SiloTopBar
 import lan.home.foreman.ui.settings.SettingsIndexedDropdownRow
 import lan.home.foreman.ui.settings.SettingsSectionCard
@@ -94,7 +91,7 @@ import lan.home.foreman.ui.settings.SettingsSwitchRow
 import lan.home.foreman.ui.theme.SettingsDimens
 import lan.home.foreman.ui.theme.SettingsTextStyles
 import lan.home.foreman.ui.theme.SiloAccent
-import lan.home.foreman.ui.theme.SiloDestructive
+import lan.home.foreman.ui.theme.SiloCanvas
 import lan.home.foreman.ui.theme.SiloOnSurface
 import lan.home.foreman.ui.theme.TheatreGlassColors
 import org.json.JSONObject
@@ -102,14 +99,21 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.foundation.layout.size
 import androidx.compose.animation.core.Animatable
 
-/** The dark canvas behind every page, with the faint glow the official settings have. */
-fun Modifier.canvas() = background(TheatreGlassColors.Canvas).background(Brush.verticalGradient(0f to Color(0xFF7DA8E8).copy(alpha = 0.07f), 0.35f to Color.Transparent))
+/** What is behind every page, with the faint glow the official settings have. */
+@Composable
+fun Modifier.canvas() = background(SiloCanvas).background(Brush.verticalGradient(0f to SiloAccent.Blue.copy(alpha = 0.07f), 0.35f to Color.Transparent))
 
 /** What a page shows, loaded from the server. */
 class Loader<T : Any>(var fetch: suspend () -> T) {
@@ -273,7 +277,7 @@ fun Field(
     ),
     shape = MaterialTheme.shapes.medium,
     colors = OutlinedTextFieldDefaults.colors(
-        focusedBorderColor = SiloAccent.Blue, unfocusedBorderColor = TheatreGlassColors.GlassPressed, focusedLabelColor = SiloAccent.Blue, cursorColor = SiloAccent.Blue,
+        focusedBorderColor = SiloAccent.Blue, focusedLabelColor = SiloAccent.Blue, cursorColor = SiloAccent.Blue,
     ),
 )
 
@@ -285,24 +289,27 @@ private fun FormDialog(app: App, f: Form) {
     var busy by remember(f) { mutableStateOf(false) }
     val close = { if (!busy && app.form === f) app.form = null }
     val missing = f.inputs.any { it.required && values[it.key].isNullOrBlank() }
-    SiloDialog(
-        title = f.title,
+    val send = {
+        busy = true; error = null
+        app.scope.launch {
+            try { f.submit(values.toMap()); if (app.form === f) app.form = null }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { error = explain(e) } finally { busy = false }
+        }
+        Unit
+    }
+    AlertDialog(
         onDismissRequest = { if (!f.keep) close() },
-        message = f.message,
-        press = null,
-        actions = listOf(
-            SiloDialogAction(if (f.keep) "Close" else "Cancel", close, enabled = !busy),
-            SiloDialogAction(if (busy) "Working…" else f.button, {
-                busy = true; error = null
-                app.scope.launch {
-                    try { f.submit(values.toMap()); if (app.form === f) app.form = null }
-                    catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { error = explain(e) } finally { busy = false }
-                }
-            }, if (f.destructive) SiloDialogActionStyle.Destructive else SiloDialogActionStyle.Primary, enabled = !busy && !missing),
-        ),
-        content = if (f.inputs.isEmpty() && error == null) null else ({
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        title = { Text(f.title, style = MaterialTheme.typography.headlineSmallEmphasized) },
+        dismissButton = { TextButton(close, ButtonDefaults.shapes(), enabled = !busy) { Text(if (f.keep || f.button.startsWith("Cancel")) "Close" else "Cancel") } },
+        confirmButton = {
+            Button(send, ButtonDefaults.shapes(), enabled = !busy && !missing, colors = if (f.destructive) ButtonDefaults.buttonColors(MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.onError) else ButtonDefaults.buttonColors()) {
+                Text(if (busy) "Working…" else f.button)
+            }
+        },
+        text = if (f.message.isNullOrBlank() && f.inputs.isEmpty() && error == null) null else ({
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                f.message?.takeIf { it.isNotBlank() }?.let { Text(it) }
                 f.inputs.forEach { x ->
                     val v = values[x.key].orEmpty()
                     when (x.kind) {
@@ -314,7 +321,7 @@ private fun FormDialog(app: App, f: Form) {
                         else -> Field(v, { values[x.key] = it }, x.label, kind = x.kind, hint = x.hint)
                     }
                 }
-                error?.let { Text(it, color = SiloDestructive, style = SettingsTextStyles.rowDescription) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         }),
     )
@@ -349,7 +356,7 @@ fun Root(app: App) {
                 BackHandler(app.stack.size > 1) { app.back() }
                 if (wide) Row(Modifier.fillMaxSize()) {
                     Box(Modifier.width(400.dp).fillMaxHeight()) { Pane(saved, app.stack[0]) }
-                    VerticalDivider(color = TheatreGlassColors.GlassPressed)
+                    VerticalDivider()
                     Box(Modifier.weight(1f).fillMaxHeight()) { Sliding(app, saved, if (app.stack.size > 1) app.stack.last() else app.side) }
                 } else Sliding(app, saved, app.stack.last())
             }
